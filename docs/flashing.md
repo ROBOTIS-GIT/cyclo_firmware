@@ -296,15 +296,16 @@ binary WebSocket. Importing the SDK does not open a device.
 
 ## H5 Ethernet maintenance
 
-The standard H5 loader uses USB. For a trusted, isolated maintenance link,
-build the optional loader for the printed PCB revision (rev05 or rev07).
+The H5 loader supports USB and Ethernet by default. Use Ethernet only on a
+trusted, isolated maintenance link. Build for the printed PCB revision (rev05 or rev07).
 
 ```sh
-make -C products/k1_hat_h5/bootloader REV=rev07 BOOT_UDP=1
+make -C products/k1_hat_h5/bootloader REV=rev07
 ```
 
 The loader is under `products/k1_hat_h5/bootloader/build/rev07/udp/`.
-Provision it once via SWD. An app update cannot replace the installed loader.
+For USB only, append `BOOT_UDP=0` and use the image in `build/rev07/`.
+Provision the loader once via SWD. An app update cannot replace the installed loader.
 Keep USB available for recovery. The loader uses static IPv4
 `192.168.200.200/24` and UDP 5008 regardless of application settings.
 Use the same address in the application for an end-to-end update.

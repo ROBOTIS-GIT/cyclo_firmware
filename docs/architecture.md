@@ -36,7 +36,7 @@ The [USB bridge](../products/k1_hat_h5/app/Core/Src/cdc_dxl_bridge.c)
 builds a list of selected UARTs when the channel mask changes. A line-coding change
 waits for the queued TX boundary before applying the new UART speed.
 The dedicated service port is 5008. The application can request a reboot to
-the loader over Ethernet. The H5 v1 loader defaults to native USB. An [optional UDP build](flashing.md#h5-ethernet-maintenance) also accepts loader packets on port 5008.
+the loader over Ethernet. The H5 v1 loader supports native USB and [UDP port 5008](flashing.md#h5-ethernet-maintenance) by default.
 
 The H5 app and UDP loader derive the same locally administered MAC address
 from the MCU UID. Update any DHCP reservations when migrating from a fixed

@@ -8,7 +8,7 @@ before any reboot. A HAT reset can interrupt actuator power.
 
 | Product | Board name in INFO | Update transport | Boot partition | Application at `0x08020000` |
 | --- | --- | --- | --- | --- |
-| `k1_hat_h5` | `k1_hat_h5` | Native USB CDC or optional UDP 5008 | 128 KiB | 384 KiB |
+| `k1_hat_h5` | `k1_hat_h5` | Native USB CDC and UDP 5008 by default | 128 KiB | 384 KiB |
 | `k1_hat_c5` | `k1_hat_c5` | USART2 through H5 channel 6 (UART7) | 64 KiB | 128 KiB |
 | `cyclo_imu_h5` | `k1_imu_rev07` | RS-485 UART5 | 128 KiB | 384 KiB |
 
