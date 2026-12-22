@@ -1,0 +1,17 @@
+build/
+out/
+__pycache__/
+*.py[cod]
+node_modules/
+dist/
+.venv/
+.cache/
+*.pem
+*.key
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.d
+compile_commands.json

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Device Name="K1 HAT C5" BootLoaderName="Dynamixel Packet Boot Loader" ModelNumber="213" Type="Dynamixel2" MinimumFirmwareVersion="1">
+  <ControlItems>
+    <Category Name="Device">
+      <Item Address="0" Memory="1" Length="2" Name="Model Number" RW="1" Min="0" Max="65535" Init="213" Multi="0" UI="0" />
+      <Item Address="2" Memory="1" Length="4" Name="Model Information" RW="1" Min="0" Max="4294967295" Init="67013" Multi="0" UI="0" />
+      <Item Address="6" Memory="1" Length="1" Name="Firmware Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="108" Memory="2" Length="1" Name="App Status" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="8" Label="Ready:-:-:-:-:-:-:-" />
+    </Category>
+    <Category Name="DYNAMIXEL Bus">
+      <Item Address="7" Memory="1" Length="1" Name="ID" RW="3" Min="0" Max="252" Init="1" Multi="0" UI="3" Label="ID {0}" />
+      <Item Address="8" Memory="1" Length="1" Name="Baud Rate (Bus)" RW="3" Min="8" Max="8" Init="8" Multi="0" UI="0" />
+      <Item Address="9" Memory="1" Length="1" Name="Return Delay Time" RW="3" Min="0" Max="254" Init="0" Multi="1" UI="5" Unit="usec" Scale="2.0" />
+      <Item Address="68" Memory="1" Length="1" Name="Status Return Level" RW="3" Min="0" Max="2" Init="2" Multi="1" UI="3" Label="Ping Only:Read Only:All" />
+    </Category>
+    <Category Name="LED">
+      <Item Address="100" Memory="2" Length="1" Name="LED Mode" RW="3" Min="0" Max="2" Init="2" Multi="1" UI="3" Label="Off:User Solid:Status Auto" />
+      <Item Address="101" Memory="2" Length="1" Name="User LED Brightness" RW="3" Min="0" Max="255" Init="255" Multi="0" UI="5" />
+      <Item Address="102" Memory="2" Length="1" Name="User LED Red" RW="3" Min="0" Max="255" Init="255" Multi="0" UI="5" />
+      <Item Address="103" Memory="2" Length="1" Name="User LED Green" RW="3" Min="0" Max="255" Init="255" Multi="0" UI="5" />
+      <Item Address="104" Memory="2" Length="1" Name="User LED Blue" RW="3" Min="0" Max="255" Init="255" Multi="0" UI="5" />
+      <Item Address="105" Memory="2" Length="1" Name="Status LED Policy" RW="3" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Auto:User Only:Status Only" />
+      <Item Address="106" Memory="2" Length="1" Name="NeoPixel Count" RW="3" Min="1" Max="14" Init="14" Multi="0" UI="5" />
+    </Category>
+    <Category Name="System Status">
+      <Item Address="70" Memory="2" Length="1" Name="Hardware Error Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="BMS Battery Fault:DXL Transport Fault:-:-:-:-:-:-" />
+      <Item Address="72" Memory="2" Length="4" Name="Uptime" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="109" Memory="2" Length="1" Name="System Status State" RW="1" Min="0" Max="9" Init="0" Multi="1" UI="3" Label="Normal:Master Timeout:ELRS No Signal:ELRS Failsafe:Passthrough Pending:Passthrough Active:Bootloader Pending:Fault:BMS Fault:BMS Communication Error" />
+      <Item Address="224" Memory="2" Length="2" Name="System Status Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Master Seen:Master Timeout:CRSF Seen:CRSF Failsafe:Passthrough:Bootloader Pending:DXL Transport Fault:ELRS No Signal:BMS Fault:BMS Communication Error" />
+      <Item Address="226" Memory="2" Length="2" Name="Master Last Packet Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="228" Memory="2" Length="2" Name="Master Timeout" RW="3" Min="0" Max="65535" Init="1000" Multi="0" UI="5" Unit="ms" />
+      <Item Address="296" Memory="2" Length="2" Name="Realtime Tick" RW="1" Min="0" Max="32767" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="298" Memory="2" Length="1" Name="E-stop Active" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="Released:Active" />
+      <Item Address="299" Memory="2" Length="2" Name="FET PWM Duty" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="counts" />
+      <Item Address="301" Memory="2" Length="1" Name="FET PWM Started" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="No:Yes" />
+      <Item Address="302" Memory="2" Length="1" Name="E-stop Pin Level" RW="1" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Low:High" />
+      <Item Address="303" Memory="2" Length="1" Name="FET Soft Start Enable" RW="1" Min="0" Max="0" Init="0" Multi="1" UI="3" Label="Disabled" />
+      <Item Address="304" Memory="2" Length="2" Name="FET Soft Start Ramp Time" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="306" Memory="2" Length="2" Name="Passthrough Host Overflow Count" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="308" Memory="2" Length="2" Name="Passthrough Remote Overflow Count" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="316" Memory="2" Length="1" Name="DXL TX Mode" RW="1" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Polling:DMA" />
+    </Category>
+    <Category Name="Passthrough">
+      <Item Address="112" Memory="2" Length="1" Name="Passthrough Target" RW="3" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="None/DXL:REMOTE ELRS:BMS RS485:Remote 2 ELRS" />
+      <Item Address="113" Memory="2" Length="1" Name="Passthrough State" RW="1" Min="0" Max="5" Init="0" Multi="1" UI="3" Label="DXL:Pending:Active:Exited:Timeout:Error" />
+      <Item Address="114" Memory="2" Length="1" Name="Passthrough Command" RW="3" Min="224" Max="225" Init="224" Multi="1" UI="12" Label="Exit:Enter" />
+      <Item Address="116" Memory="2" Length="4" Name="Passthrough Baud" RW="3" Min="0" Max="2000000" Init="420000" Multi="0" UI="5" Unit="bps" />
+      <Item Address="120" Memory="2" Length="4" Name="Passthrough Idle Timeout" RW="3" Min="0" Max="4294967295" Init="10000" Multi="0" UI="5" Unit="ms" />
+      <Item Address="124" Memory="2" Length="4" Name="Passthrough Max Duration" RW="3" Min="0" Max="4294967295" Init="600000" Multi="0" UI="5" Unit="ms" />
+    </Category>
+    <Category Name="DXL Diagnostics">
+      <Item Address="76" Memory="2" Length="4" Name="DXL RX Packet Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="80" Memory="2" Length="4" Name="DXL TX Packet Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="84" Memory="2" Length="4" Name="DXL RX Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="88" Memory="2" Length="4" Name="UART RX Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="92" Memory="2" Length="4" Name="UART TX Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="96" Memory="2" Length="4" Name="UART RX Overflow Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="380" Memory="2" Length="4" Name="UART RX Overflow Dropped Bytes" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="384" Memory="2" Length="2" Name="UART RX Overflow Last Available" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="bytes" />
+      <Item Address="386" Memory="2" Length="2" Name="UART RX Overflow Last Dropped" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="bytes" />
+      <Item Address="388" Memory="2" Length="2" Name="UART RX Overflow Last Head" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="390" Memory="2" Length="2" Name="UART RX Overflow Last Tail" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="ELRS RC">
+      <Item Address="128" Memory="2" Length="2" Name="RC Channel 1" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="130" Memory="2" Length="2" Name="RC Channel 2" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="132" Memory="2" Length="2" Name="RC Channel 3" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="134" Memory="2" Length="2" Name="RC Channel 4" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="136" Memory="2" Length="2" Name="RC Channel 5" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="138" Memory="2" Length="2" Name="RC Channel 6" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="140" Memory="2" Length="2" Name="RC Channel 7" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="142" Memory="2" Length="2" Name="RC Channel 8" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="144" Memory="2" Length="2" Name="RC Channel 9" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="146" Memory="2" Length="2" Name="RC Channel 10" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="148" Memory="2" Length="2" Name="RC Channel 11" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="150" Memory="2" Length="2" Name="RC Channel 12" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="152" Memory="2" Length="2" Name="RC Channel 13" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="154" Memory="2" Length="2" Name="RC Channel 14" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="156" Memory="2" Length="2" Name="RC Channel 15" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+      <Item Address="158" Memory="2" Length="2" Name="RC Channel 16" RW="1" Min="0" Max="2500" Init="1500" Multi="0" UI="0" Unit="us" />
+    </Category>
+    <Category Name="ELRS Link">
+      <Item Address="160" Memory="2" Length="4" Name="CRSF Frame Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="164" Memory="2" Length="4" Name="CRSF CRC Fail Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="168" Memory="2" Length="2" Name="CRSF Last Frame Age" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="170" Memory="2" Length="1" Name="CRSF Failsafe" RW="1" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="OK:Failsafe" />
+      <Item Address="172" Memory="2" Length="1" Name="CRSF RSSI 1" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="173" Memory="2" Length="1" Name="CRSF RSSI 2" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="174" Memory="2" Length="1" Name="CRSF Link Quality" RW="1" Min="0" Max="100" Init="0" Multi="0" UI="0" Unit="%" />
+      <Item Address="175" Memory="2" Length="1" Name="CRSF SNR" RW="1" Min="-128" Max="127" Init="0" Multi="0" UI="0" Unit="dB" Sign="127" />
+      <Item Address="176" Memory="2" Length="1" Name="CRSF Antenna" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="177" Memory="2" Length="1" Name="CRSF RF Mode" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="178" Memory="2" Length="1" Name="CRSF TX Power" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="179" Memory="2" Length="1" Name="CRSF Downlink RSSI" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="180" Memory="2" Length="1" Name="CRSF Downlink LQ" RW="1" Min="0" Max="100" Init="0" Multi="0" UI="0" Unit="%" />
+      <Item Address="184" Memory="2" Length="4" Name="CRSF RX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="188" Memory="2" Length="4" Name="CRSF UART Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="432" Memory="2" Length="4" Name="CRSF TX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="436" Memory="2" Length="4" Name="CRSF TX Drop Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="440" Memory="2" Length="4" Name="CRSF RX Overflow Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="ELRS Telemetry">
+      <Item Address="192" Memory="2" Length="1" Name="CRSF Telemetry Enable" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Off:On" />
+      <Item Address="193" Memory="2" Length="1" Name="CRSF Telemetry Rate" RW="3" Min="1" Max="50" Init="10" Multi="0" UI="5" Unit="Hz" />
+      <Item Address="194" Memory="2" Length="1" Name="CRSF Telemetry Flags" RW="3" Min="0" Max="1" Init="1" Multi="0" UI="8" Label="Battery" />
+      <Item Address="196" Memory="2" Length="2" Name="CRSF Battery Voltage" RW="3" Min="0" Max="65535" Init="0" Multi="0" UI="5" Unit="mV" />
+      <Item Address="198" Memory="2" Length="2" Name="CRSF Battery Current" RW="3" Min="0" Max="65535" Init="0" Multi="0" UI="5" Unit="mA" />
+      <Item Address="200" Memory="2" Length="4" Name="CRSF Battery Capacity" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="5" Unit="mAh" />
+      <Item Address="204" Memory="2" Length="1" Name="CRSF Battery Remaining" RW="3" Min="0" Max="100" Init="0" Multi="0" UI="5" Unit="%" />
+    </Category>
+    <Category Name="BMS">
+      <Item Address="232" Memory="1" Length="1" Name="BMS Enable" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Off:On" />
+      <Item Address="233" Memory="2" Length="1" Name="BMS State" RW="1" Min="0" Max="7" Init="0" Multi="1" UI="3" Label="Disabled:Idle:Polling:Online:Stale:Passthrough:Error:Degraded" />
+      <Item Address="234" Memory="2" Length="1" Name="BMS Address" RW="1" Min="1" Max="1" Init="1" Multi="0" UI="5" />
+      <Item Address="235" Memory="2" Length="1" Name="BMS MODBUS Start Register" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="5" />
+      <Item Address="236" Memory="2" Length="1" Name="BMS MODBUS Register Count" RW="1" Min="19" Max="19" Init="19" Multi="0" UI="5" />
+      <Item Address="237" Memory="2" Length="1" Name="BMS CRC Wire Order" RW="1" Min="0" Max="0" Init="0" Multi="1" UI="3" Label="Low Byte First" />
+      <Item Address="238" Memory="1" Length="1" Name="BMS CRSF Mirror Enable" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Off:On" />
+      <Item Address="239" Memory="2" Length="1" Name="BMS MODBUS Exception" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" />
+      <Item Address="240" Memory="1" Length="4" Name="BMS Baud Rate" RW="3" Min="1200" Max="2000000" Init="115200" Multi="0" UI="5" Unit="bps" />
+      <Item Address="244" Memory="1" Length="2" Name="BMS Poll Period" RW="3" Min="500" Max="60000" Init="500" Multi="0" UI="5" Unit="ms" />
+      <Item Address="246" Memory="2" Length="2" Name="BMS Last Packet Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="248" Memory="2" Length="2" Name="BMS Valid Mask" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Voltage:Current:SOC:Status:TTF:TTE:Temp:SOH:Reserved8:Reserved9:Reserved10" />
+      <Item Address="250" Memory="2" Length="2" Name="BMS Status Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Over Voltage:Under Voltage:Over Current:Reserved:Over Temp:Under Temp:BMU Error" />
+      <Item Address="252" Memory="2" Length="2" Name="BMS Service Error Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Init:TX Busy:UART:RX Overflow:Timeout:CRC:Protocol Error:DMA" />
+      <Item Address="256" Memory="2" Length="4" Name="BMS RX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="260" Memory="2" Length="4" Name="BMS TX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="264" Memory="2" Length="4" Name="BMS RX Frame Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="268" Memory="2" Length="4" Name="BMS CRC Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="272" Memory="2" Length="4" Name="BMS Timeout Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="276" Memory="2" Length="2" Name="BMS Voltage" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="5" Unit="mV" />
+      <Item Address="278" Memory="2" Length="4" Name="BMS Current" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="5" Unit="mA" Sign="2147483647" />
+      <Item Address="282" Memory="2" Length="1" Name="BMS SOC" RW="1" Min="0" Max="100" Init="0" Multi="0" UI="5" Unit="%" />
+      <Item Address="283" Memory="2" Length="1" Name="BMS SOH" RW="1" Min="0" Max="100" Init="0" Multi="0" UI="5" Unit="%" />
+      <Item Address="284" Memory="2" Length="2" Name="BMS Temperature" RW="1" Min="-32768" Max="32767" Init="0" Multi="0" UI="5" Unit="C" Scale="0.1" Sign="32767" />
+      <Item Address="286" Memory="2" Length="2" Name="BMS Time To Full" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="min" />
+      <Item Address="288" Memory="2" Length="2" Name="BMS Time To Empty" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="min" />
+      <Item Address="290" Memory="2" Length="2" Name="BMS Hardware Version Raw" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" />
+      <Item Address="292" Memory="2" Length="2" Name="BMS Firmware Version Raw" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" />
+      <Item Address="294" Memory="2" Length="2" Name="BMS Raw Status" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Operation/FET raw" />
+      <Item Address="392" Memory="1" Length="2" Name="BMS Stale Timeout" RW="3" Min="500" Max="60000" Init="2000" Multi="0" UI="5" Unit="ms" />
+      <Item Address="394" Memory="2" Length="2" Name="BMS Raw Fault" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" />
+      <Item Address="396" Memory="2" Length="1" Name="BMS FET State" RW="1" Min="0" Max="2" Init="2" Multi="1" UI="3" Label="Off:On:Unknown" />
+      <Item Address="397" Memory="2" Length="1" Name="BMS Operating State" RW="1" Min="0" Max="255" Init="0" Multi="1" UI="3" Label="Standby:Charging:Charge Complete:-:Discharging:-:-:-:Fault" />
+      <Item Address="398" Memory="2" Length="1" Name="BMS Fault Code" RW="1" Min="0" Max="255" Init="0" Multi="1" UI="3" Label="Normal:Cell Overvoltage:Cell Undervoltage:Overtemperature:Undertemperature:Overcurrent" />
+      <Item Address="399" Memory="2" Length="1" Name="BMS Fault Active" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="No:Yes" />
+      <Item Address="400" Memory="2" Length="1" Name="BMS Communication OK" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="No:Yes" />
+      <Item Address="401" Memory="2" Length="1" Name="BMS Data Stale" RW="1" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="Fresh:Stale" />
+      <Item Address="402" Memory="2" Length="1" Name="BMS Last Communication Error" RW="1" Min="0" Max="7" Init="0" Multi="1" UI="3" Label="None:Timeout:CRC:Protocol:UART:RX Overflow:MODBUS Exception:Transport" />
+      <Item Address="404" Memory="2" Length="4" Name="BMS Last Valid Update Uptime" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="408" Memory="2" Length="4" Name="BMS Protocol Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="412" Memory="2" Length="4" Name="BMS UART Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="416" Memory="2" Length="4" Name="BMS RX Overflow Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="420" Memory="2" Length="4" Name="BMS Unknown Fault Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="424" Memory="2" Length="4" Name="BMS Status Mismatch Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="428" Memory="2" Length="4" Name="BMS MODBUS Exception Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="DXL Profile">
+      <Item Address="324" Memory="2" Length="4" Name="DXL Profile Ticks Per us" RW="1" Min="0" Max="4294967295" Init="144" Multi="0" UI="0" />
+      <Item Address="328" Memory="2" Length="4" Name="DXL Profile Last RX Idle Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="332" Memory="2" Length="4" Name="DXL Profile Last RX Idle Pending" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="336" Memory="2" Length="4" Name="DXL Profile TX Start Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="340" Memory="2" Length="4" Name="DXL Profile TX DMA Enable Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="344" Memory="2" Length="4" Name="DXL Profile TX Complete Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="348" Memory="2" Length="4" Name="DXL Profile TX Length" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="bytes" />
+      <Item Address="352" Memory="2" Length="4" Name="DXL Profile TX Start Idle Delta Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="356" Memory="2" Length="4" Name="DXL Profile TX DMA Enable Idle Delta Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="360" Memory="2" Length="4" Name="DXL Profile TX DMA Setup Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="364" Memory="2" Length="4" Name="DXL Profile TX DMA Transfer Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="368" Memory="2" Length="4" Name="DXL Profile DMA Enable Idle Delta Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="372" Memory="2" Length="4" Name="DXL Profile DMA Enable Idle Delta Min Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="376" Memory="2" Length="4" Name="DXL Profile DMA Enable Idle Delta Max Ticks" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Indirect Address Write">
+      <Item Address="512" Memory="2" Length="2" Name="Indirect Address Write {0}" RW="3" Min="0" Max="1863" Init="0" Multi="1" UI="5" Continue="1~64" />
+    </Category>
+    <Category Name="Indirect Address Read">
+      <Item Address="640" Memory="2" Length="2" Name="Indirect Address Read {0}" RW="3" Min="0" Max="1863" Init="0" Multi="1" UI="5" Continue="1~256" />
+    </Category>
+    <Category Name="Indirect Data Write">
+      <Item Address="1152" Memory="2" Length="1" Name="Indirect Data Write {0}" RW="3" Min="0" Max="255" Init="0" Multi="0" UI="5" Continue="1~64" />
+    </Category>
+    <Category Name="Indirect Data Read">
+      <Item Address="1216" Memory="2" Length="1" Name="Indirect Data Read {0}" RW="3" Min="0" Max="255" Init="0" Multi="0" UI="5" Continue="1~256" />
+    </Category>
+    <Category Name="Persistent Fault Log">
+      <Item Address="1472" Memory="2" Length="1" Name="Fault Log Format Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="1473" Memory="2" Length="1" Name="Fault Log State" RW="1" Min="0" Max="6" Init="0" Multi="1" UI="3" Label="Uninitialized:Ready:Writing:Erase Pending:Clearing:Degraded:Failed" />
+      <Item Address="1474" Memory="2" Length="2" Name="Fault Log Record Count" RW="1" Min="0" Max="254" Init="0" Multi="0" UI="0" />
+      <Item Address="1476" Memory="2" Length="2" Name="Fault Log Record Capacity" RW="1" Min="0" Max="254" Init="254" Multi="0" UI="0" />
+      <Item Address="1478" Memory="2" Length="1" Name="Fault Log Queue Depth" RW="1" Min="0" Max="16" Init="0" Multi="0" UI="0" />
+      <Item Address="1479" Memory="2" Length="1" Name="Fault Log Queue Capacity" RW="1" Min="0" Max="16" Init="16" Multi="0" UI="0" />
+      <Item Address="1480" Memory="2" Length="4" Name="Fault Log Oldest Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1484" Memory="2" Length="4" Name="Fault Log Newest Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1488" Memory="2" Length="4" Name="Fault Log Boot ID" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1492" Memory="2" Length="4" Name="Fault Log Dropped Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1496" Memory="2" Length="4" Name="Fault Log Corruption Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1500" Memory="2" Length="4" Name="Fault Log Flash Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1504" Memory="2" Length="4" Name="Fault Log Deferred Erase Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1508" Memory="2" Length="4" Name="Fault Log Query Sequence" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="5" />
+      <Item Address="1512" Memory="2" Length="1" Name="Fault Log Query Status" RW="1" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="Idle:Found:Not Found:Busy" />
+      <Item Address="1513" Memory="2" Length="1" Name="Fault Log Last Error" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1520" Memory="2" Length="64" Name="Fault Log Selected Record" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1584" Memory="2" Length="4" Name="Fault Log Clear Command" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="5" />
+    </Category>
+    <Category Name="Remote 2 Status">
+      <Item Address="1856" Memory="2" Length="1" Name="Remote 2 Enable" RW="1" Min="1" Max="1" Init="1" Multi="0" UI="0" />
+      <Item Address="1857" Memory="2" Length="1" Name="Remote 2 Applied Enable" RW="1" Min="0" Max="1" Init="1" Multi="0" UI="3" Label="Starting:Enabled" />
+      <Item Address="1858" Memory="2" Length="1" Name="Remote 2 Driver State" RW="1" Min="0" Max="2" Init="0" Multi="0" UI="3" Label="Starting:Ready:Unavailable" />
+      <Item Address="1859" Memory="2" Length="1" Name="Remote 2 Save State" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="0" />
+      <Item Address="1860" Memory="2" Length="1" Name="Remote 2 Saved Enable" RW="1" Min="1" Max="1" Init="1" Multi="0" UI="0" />
+      <Item Address="1861" Memory="2" Length="1" Name="Remote 2 Reboot Required" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="0" />
+      <Item Address="1862" Memory="2" Length="2" Name="Remote Reserved" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Remote Monitor">
+      <Item Address="1600" Memory="2" Length="2" Name="Remote Interface Version" RW="1" Min="0" Max="65535" Init="1" Multi="0" UI="0" />
+      <Item Address="1602" Memory="2" Length="2" Name="Remote Capabilities" RW="1" Min="0" Max="65535" Init="33" Multi="0" UI="0" />
+      <Item Address="1608" Memory="2" Length="1" Name="Remote Stop Sources" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Remote 1">
+      <Item Address="1632" Memory="2" Length="2" Name="Remote 1 CRSF Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="1634" Memory="2" Length="2" Name="Remote 1 CRSF Last Frame Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="1636" Memory="2" Length="4" Name="Remote 1 CRSF Frame Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1640" Memory="2" Length="4" Name="Remote 1 CRSF CRC Fail Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1644" Memory="2" Length="4" Name="Remote 1 CRSF RX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1648" Memory="2" Length="4" Name="Remote 1 CRSF UART Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1652" Memory="2" Length="4" Name="Remote 1 CRSF RX Overflow Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1656" Memory="2" Length="2" Name="Remote 1 CRSF Link Statistics Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="1658" Memory="2" Length="1" Name="Remote 1 CRSF RSSI 1" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1659" Memory="2" Length="1" Name="Remote 1 CRSF RSSI 2" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1660" Memory="2" Length="1" Name="Remote 1 CRSF Link Quality" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1661" Memory="2" Length="1" Name="Remote 1 CRSF SNR Raw" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1662" Memory="2" Length="1" Name="Remote 1 CRSF Antenna" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1663" Memory="2" Length="1" Name="Remote 1 CRSF RF Mode" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1664" Memory="2" Length="1" Name="Remote 1 CRSF TX Power" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1665" Memory="2" Length="1" Name="Remote 1 CRSF Downlink RSSI" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1666" Memory="2" Length="1" Name="Remote 1 CRSF Downlink LQ" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1667" Memory="2" Length="1" Name="Remote 1 CRSF Downlink SNR Raw" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1668" Memory="2" Length="2" Name="Remote 1 RC Channel 1" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1670" Memory="2" Length="2" Name="Remote 1 RC Channel 2" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1672" Memory="2" Length="2" Name="Remote 1 RC Channel 3" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1674" Memory="2" Length="2" Name="Remote 1 RC Channel 4" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1676" Memory="2" Length="2" Name="Remote 1 RC Channel 5" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1678" Memory="2" Length="2" Name="Remote 1 RC Channel 6" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1680" Memory="2" Length="2" Name="Remote 1 RC Channel 7" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1682" Memory="2" Length="2" Name="Remote 1 RC Channel 8" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1684" Memory="2" Length="2" Name="Remote 1 RC Channel 9" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1686" Memory="2" Length="2" Name="Remote 1 RC Channel 10" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1688" Memory="2" Length="2" Name="Remote 1 RC Channel 11" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1690" Memory="2" Length="2" Name="Remote 1 RC Channel 12" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1692" Memory="2" Length="2" Name="Remote 1 RC Channel 13" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1694" Memory="2" Length="2" Name="Remote 1 RC Channel 14" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1696" Memory="2" Length="2" Name="Remote 1 RC Channel 15" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1698" Memory="2" Length="2" Name="Remote 1 RC Channel 16" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1704" Memory="2" Length="4" Name="Remote 1 CRSF TX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1708" Memory="2" Length="4" Name="Remote 1 CRSF TX Drop Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1712" Memory="2" Length="4" Name="Remote 1 CRSF Connection Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Remote 2">
+      <Item Address="1728" Memory="2" Length="2" Name="Remote 2 CRSF Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="1730" Memory="2" Length="2" Name="Remote 2 CRSF Last Frame Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="1732" Memory="2" Length="4" Name="Remote 2 CRSF Frame Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1736" Memory="2" Length="4" Name="Remote 2 CRSF CRC Fail Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1740" Memory="2" Length="4" Name="Remote 2 CRSF RX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1744" Memory="2" Length="4" Name="Remote 2 CRSF UART Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1748" Memory="2" Length="4" Name="Remote 2 CRSF RX Overflow Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1752" Memory="2" Length="2" Name="Remote 2 CRSF Link Statistics Age" RW="1" Min="0" Max="65535" Init="65535" Multi="0" UI="0" Unit="ms" />
+      <Item Address="1754" Memory="2" Length="1" Name="Remote 2 CRSF RSSI 1" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1755" Memory="2" Length="1" Name="Remote 2 CRSF RSSI 2" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1756" Memory="2" Length="1" Name="Remote 2 CRSF Link Quality" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1757" Memory="2" Length="1" Name="Remote 2 CRSF SNR Raw" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1758" Memory="2" Length="1" Name="Remote 2 CRSF Antenna" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1759" Memory="2" Length="1" Name="Remote 2 CRSF RF Mode" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1760" Memory="2" Length="1" Name="Remote 2 CRSF TX Power" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1761" Memory="2" Length="1" Name="Remote 2 CRSF Downlink RSSI" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1762" Memory="2" Length="1" Name="Remote 2 CRSF Downlink LQ" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1763" Memory="2" Length="1" Name="Remote 2 CRSF Downlink SNR Raw" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="1764" Memory="2" Length="2" Name="Remote 2 RC Channel 1" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1766" Memory="2" Length="2" Name="Remote 2 RC Channel 2" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1768" Memory="2" Length="2" Name="Remote 2 RC Channel 3" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1770" Memory="2" Length="2" Name="Remote 2 RC Channel 4" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1772" Memory="2" Length="2" Name="Remote 2 RC Channel 5" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1774" Memory="2" Length="2" Name="Remote 2 RC Channel 6" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1776" Memory="2" Length="2" Name="Remote 2 RC Channel 7" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1778" Memory="2" Length="2" Name="Remote 2 RC Channel 8" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1780" Memory="2" Length="2" Name="Remote 2 RC Channel 9" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1782" Memory="2" Length="2" Name="Remote 2 RC Channel 10" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1784" Memory="2" Length="2" Name="Remote 2 RC Channel 11" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1786" Memory="2" Length="2" Name="Remote 2 RC Channel 12" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1788" Memory="2" Length="2" Name="Remote 2 RC Channel 13" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1790" Memory="2" Length="2" Name="Remote 2 RC Channel 14" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1792" Memory="2" Length="2" Name="Remote 2 RC Channel 15" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1794" Memory="2" Length="2" Name="Remote 2 RC Channel 16" RW="1" Min="0" Max="65535" Init="1500" Multi="0" UI="0" />
+      <Item Address="1800" Memory="2" Length="4" Name="Remote 2 CRSF TX Byte Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1804" Memory="2" Length="4" Name="Remote 2 CRSF TX Drop Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="1808" Memory="2" Length="4" Name="Remote 2 CRSF Connection Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+  </ControlItems>
+</Device>

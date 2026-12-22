@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Exercise distribution rules using synthetic bytes, without a board or compiler."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import package_firmware as package
+from verify_firmware import verify
+
+COMMIT = "a" * 40
+C5 = "k1_hat_c5-rev05"
+IMU = "cyclo_imu_h5-rev07"
+
+
+class PackageTest(unittest.TestCase):
+    def setUp(self):
+        self.apps = {C5: b"one", "k1_hat_c5-rev07": b"two"}
+        self.notices = {"LICENSE": b"license", "THIRD_PARTY_NOTICES.txt": b"notices"}
+
+    def files(self, evidence=None):
+        return package.bundle(COMMIT, "test compiler", self.apps, self.notices, evidence)
+
+    def completed(self, board):
+        record = package.hardware_template(COMMIT, self.apps)["boards"][board]
+        record.update(record_id="test-only", checks=dict.fromkeys(record["checks"], "pass"))
+        return {"commit": COMMIT, "boards": {board: record}}
+
+    def test_candidate(self):
+        files = self.files()
+        manifest = json.loads(files["manifest.json"])
+        self.assertEqual(manifest["kind"], "candidate")
+        self.assertEqual(json.loads(files["hardware-checks.json"]),
+                         package.hardware_template(COMMIT, self.apps))
+        for board, image in self.apps.items():
+            info = verify(manifest, board, image)
+            self.assertEqual(files[info["file"]], image)
+            with self.assertRaises(ValueError):
+                verify(manifest, board, image, require_release=True)
+        for board, data in ((C5, b"two"), (C5, b"onE"), (C5, b"on"), (IMU, b"one")):
+            with self.subTest(board=board, data=data), self.assertRaises(ValueError):
+                verify(manifest, board, data)
+
+    def test_archive(self):
+        files = self.files()
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "candidate.zip"
+            package.write_zip(path, files)
+            first = path.read_bytes()
+            package.write_zip(path, dict(reversed(list(files.items()))))
+            self.assertEqual(first, path.read_bytes())
+            with ZipFile(path) as archive:
+                self.assertCountEqual(archive.namelist(), files.keys())
+                sums = archive.read("SHA256SUMS").decode().splitlines()
+                self.assertEqual(sums, [f"{sha256(archive.read(k)).hexdigest()}  {k}"
+                                        for k in sorted(files) if k != "SHA256SUMS"])
+
+    def test_only_reviewed_boards(self):
+        files = self.files(self.completed(C5))
+        manifest = json.loads(files["manifest.json"])
+        info = verify(manifest, C5, self.apps[C5], require_release=True)
+        self.assertEqual(set(manifest["boards"]), {C5})
+        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json", info["file"]})
+
+    def test_bad_evidence(self):
+        for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):
+            with self.subTest(update=update), self.assertRaises(SystemExit):
+                self.files(self.completed(C5) | update)
+        for update in ({"record_id": ""}, {"record_id": "/tmp/log"}, {"checks": {}},
+                       {"sha256": sha256(b"two").hexdigest()}, {"private_data": "omit"}):
+            evidence = self.completed(C5)
+            evidence["boards"][C5].update(update)
+            with self.subTest(update=update), self.assertRaises(SystemExit):
+                self.files(evidence)
+        with self.assertRaises(SystemExit):
+            self.files(package.hardware_template(COMMIT, self.apps))
+
+    def test_imu_build_flags_and_qualification_are_independent_of_hardware_record(self):
+        self.apps[IMU] = b"imu"
+        meta = {"git_revision": COMMIT[:12], "flags": 3,
+                "sensor_to_body_qualification": "DEFERRED_HW_SIX_FACE",
+                "qualification_marking": "CHARACTERIZATION_ONLY;ATTITUDE_UNQUALIFIED"}
+        with patch.object(package, "imu_manifest", return_value=meta):
+            candidate = json.loads(self.files()["manifest.json"])
+            self.assertEqual(candidate["boards"][IMU]["imu_manifest"], meta)
+            with self.assertRaises(SystemExit):
+                self.files(self.completed(IMU))
+            for bit in (2, 3, 5, 14):
+                meta["flags"] = 1 << bit
+                with self.subTest(bit=bit), self.assertRaises(SystemExit):
+                    self.files()
+            meta.update(flags=0, git_revision="unknown")
+            with self.assertRaises(SystemExit):
+                self.files()
+
+
+if __name__ == "__main__":
+    unittest.main()

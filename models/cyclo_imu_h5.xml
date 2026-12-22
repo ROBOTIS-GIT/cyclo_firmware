@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Device Name="Cyclo IMU H5 REV07" BootLoaderName="Dynamixel Packet Boot Loader" ModelNumber="6040" MinimumFirmwareVersion="1" Type="Dynamixel2">
+  <ControlItems>
+    <Item Address="0" Memory="1" Length="2" Name="Model Number" RW="1" Min="0" Max="65535" Init="6040" Multi="0" UI="0" />
+    <Item Address="2" Memory="1" Length="4" Name="Model Information" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    <Item Address="6" Memory="1" Length="1" Name="Firmware Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+    <Item Address="7" Memory="1" Length="1" Name="ID" RW="3" Min="0" Max="252" Init="1" Multi="0" UI="3" Label="ID {0}" />
+    <Item Address="8" Memory="1" Length="1" Name="Baud Rate (Bus)" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+    <Item Address="9" Memory="1" Length="1" Name="Return Delay Time" RW="3" Min="0" Max="254" Init="0" Multi="1" UI="5" Unit="usec" Scale="2.0" />
+    <Category Name="Calibration Backup">
+      <Item Address="12" Memory="2" Length="1" Name="Calibration Backup Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="13" Memory="2" Length="1" Name="Calibration Backup State" RW="1" Min="0" Max="4" Init="0" Multi="0" UI="2" Label="Empty:Valid:Invalid:Reboot Required:Restore Incomplete" />
+      <Item Address="14" Memory="2" Length="1" Name="Calibration Backup Result" RW="1" Min="0" Max="6" Init="0" Multi="0" UI="2" Label="OK:Not Ready:Not Found:Invalid:Wrong Device:Write Failed:Verify Failed" />
+      <Item Address="15" Memory="2" Length="1" Name="Calibration Backup Components" RW="1" Min="0" Max="15" Init="0" Multi="0" UI="8" Label="Gyro:Accel:Mount Alignment:Manual Trim" />
+      <Item Address="16" Memory="2" Length="4" Name="Calibration Backup Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="20" Memory="2" Length="4" Name="Calibration Backup Board Transform" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="24" Memory="2" Length="2" Name="Calibration Backup Firmware" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="26" Memory="2" Length="1" Name="Calibration Backup Reboot Required" RW="1" Min="0" Max="1" Init="0" Multi="0" UI="2" Label="No:Yes" />
+      <Item Address="27" Memory="2" Length="1" Name="Calibration Source Flags" RW="1" Min="0" Max="15" Init="0" Multi="0" UI="8" Label="Gyro Retained:Accel Retained:Gyro Active EEPROM:Accel Active EEPROM" />
+      <Item Address="28" Memory="2" Length="4" Name="Device UID 0" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="32" Memory="2" Length="4" Name="Device UID 1" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="36" Memory="2" Length="4" Name="Device UID 2" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="40" Memory="2" Length="4" Name="Calibration Backup CRC32" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="44" Memory="2" Length="4" Name="Calibration Backup Command" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Item Address="65" Memory="2" Length="1" Name="LED" RW="3" Min="0" Max="2" Init="2" Multi="1" UI="3" Label="OFF:ON:AUTO" />
+    <Item Address="68" Memory="1" Length="1" Name="Status Return Level" RW="3" Min="0" Max="2" Init="2" Multi="1" UI="3" Label="Ping Only:Read Only:All" />
+    <Item Address="70" Memory="2" Length="1" Name="Hardware Error Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="IMU Offline:IMU FIFO:IMU Transfer:IMU Config:Persistence:Control Service:IMU Timing:IMU Data" />
+    <Category Name="Legacy Compatibility State">
+      <Item Address="80" Memory="2" Length="4" Name="IMU Timestamp" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="us" />
+      <Item Address="84" Memory="2" Length="4" Name="Angular Velocity X" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="88" Memory="2" Length="4" Name="Angular Velocity Y" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="92" Memory="2" Length="4" Name="Angular Velocity Z" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="96" Memory="2" Length="4" Name="Specific Force X" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="m/s^2" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="100" Memory="2" Length="4" Name="Specific Force Y" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="m/s^2" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="104" Memory="2" Length="4" Name="Specific Force Z" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="m/s^2" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="108" Memory="2" Length="4" Name="Orientation W" Unit="1" RW="1" Min="-1073741824" Max="1073741824" Init="1073741824" Multi="0" UI="4" Chart="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="112" Memory="2" Length="4" Name="Orientation X" Unit="1" RW="1" Min="-1073741824" Max="1073741824" Init="0" Multi="0" UI="4" Chart="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="116" Memory="2" Length="4" Name="Orientation Y" Unit="1" RW="1" Min="-1073741824" Max="1073741824" Init="0" Multi="0" UI="4" Chart="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="120" Memory="2" Length="4" Name="Orientation Z" Unit="1" RW="1" Min="-1073741824" Max="1073741824" Init="0" Multi="0" UI="4" Chart="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="124" Memory="2" Length="4" Name="IMU Sample Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="128" Memory="2" Length="1" Name="Orientation Status" RW="1" Min="0" Max="255" Init="32" Multi="0" UI="8" Label="Ready:Accel Invalid:DT Invalid:Yaw Unreferenced:Saturated:Initializing:Motion During Init:Init Timeout" />
+      <Item Address="129" Memory="2" Length="1" Name="Frame" RW="1" Min="1" Max="1" Init="1" Multi="1" UI="3" Label="ENU" />
+      <Item Address="130" Memory="2" Length="1" Name="Gyro Cal Status" RW="1" Min="0" Max="255" Init="2" Multi="0" UI="8" Label="Valid:Calibrating:Motion:Timeout:Saturated:IMU Offline:Save Error:EEPROM Saved" />
+      <Item Address="131" Memory="2" Length="1" Name="IMU Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Online:Data Ready:FIFO Error:Transfer Error:Config Error:-:-:-" />
+    </Category>
+    <Category Name="Sensor Timing">
+      <Item Address="132" Memory="2" Length="2" Name="IMU Source Rate" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="Hz" Scale="1" />
+      <Item Address="134" Memory="2" Length="2" Name="IMU Sample Period" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="us" Scale="1" />
+      <Item Address="136" Memory="2" Length="2" Name="Temperature" RW="1" Min="-32768" Max="32767" Init="0" Multi="1" UI="4" Unit="degC" Scale="0.01" Sign="32767" />
+      <Item Address="138" Memory="2" Length="1" Name="Chip ID" RW="1" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Unknown:Reserved (retired ICM-42670P):ICM-42688P" />
+      <Item Address="139" Memory="2" Length="1" Name="WHO AM I" RW="1" Min="0" Max="255" Init="71" Multi="0" UI="0" />
+      <Item Address="140" Memory="2" Length="2" Name="FIFO Timestamp Delta" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="us" Scale="1" />
+      <Item Address="142" Memory="2" Length="2" Name="FIFO Timestamp Delta Min" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="us" Scale="1" />
+      <Item Address="144" Memory="2" Length="2" Name="FIFO Timestamp Delta Max" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="us" Scale="1" />
+      <Item Address="146" Memory="2" Length="1" Name="FIFO Max Backlog Samples" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="4" Unit="samples" Scale="1" />
+      <Item Address="147" Memory="2" Length="1" Name="FIFO Timing Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="FIFO Timestamp Active:Fallback Fixed Period:Backlog Warning:FIFO Reset:Invalid Timestamp:ICM-42688P High Resolution:-:-" />
+      <Item Address="148" Memory="2" Length="4" Name="IMU Update Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="152" Memory="2" Length="4" Name="FIFO Invalid Timestamp Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="156" Memory="2" Length="4" Name="FIFO Backlog Reset Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="160" Memory="2" Length="4" Name="FIFO Clipped Skipped Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Gyro Calibration And Mount Alignment">
+      <Item Address="164" Memory="2" Length="4" Name="Gyro Bias X Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="168" Memory="2" Length="4" Name="Gyro Bias Y Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="172" Memory="2" Length="4" Name="Gyro Bias Z Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="176" Memory="2" Length="4" Name="Orientation Gyro Source Change Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="180" Memory="2" Length="2" Name="Gyro Cal Sample Count" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="182" Memory="2" Length="2" Name="Gyro LPF Cutoff" RW="3" Min="0" Max="0" Init="0" Multi="0" UI="0" Unit="Hz" Scale="1" />
+      <Item Address="184" Memory="2" Length="2" Name="Mount Roll Staging" RW="3" Min="-18000" Max="18000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="186" Memory="2" Length="2" Name="Mount Pitch Staging" RW="3" Min="-9000" Max="9000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="188" Memory="2" Length="1" Name="Mount Alignment State" RW="1" Min="0" Max="4" Init="0" Multi="1" UI="3" Label="Identity:Active:Candidate:Collecting:Rejected" />
+      <Item Address="189" Memory="2" Length="1" Name="Mount Alignment Source" RW="1" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="Identity:Quick Reference Surface:Manual RPY:Precision Multi-Yaw" />
+      <Item Address="190" Memory="2" Length="1" Name="Mount Alignment Result" RW="1" Min="0" Max="23" Init="0" Multi="1" UI="3" Label="None:OK:Motion Rejected:Prerequisite Invalid:Dependency Invalid:Invalid Candidate:Persistence Not Ready:Write Failed:Readback Failed:Length Mismatch:Semantic Invalid:Data Mismatch:Invalidation Failed:IMU Offline:Timeout:Excess Angle:Role Locked:Wrong Pose:Yaw Continuity Lost:Closure Mismatch:Pair Mismatch:Surface Tilt Excessive:Session Generation Changed:Solution Rejected" />
+      <Item Address="191" Memory="2" Length="1" Name="Gyro Cal Command" RW="3" Min="0" Max="4" Init="0" Multi="1" UI="3" Label="None:Start:Clear:Save:Clear Saved" />
+      <Item Address="192" Memory="2" Length="1" Name="Mount Alignment Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Active Valid:Collecting:Motion Reject:Prerequisite Invalid:Dependency Invalid:Reboot Required:Save Error:EEPROM Saved" />
+      <Item Address="193" Memory="2" Length="1" Name="Mount Alignment Command" RW="3" Min="0" Max="8" Init="0" Multi="1" UI="3" Label="None:Capture Quick Reference Surface:Stage Identity:Checked Save:Checked Clear Saved:Stage Manual RPY:Begin Precision Level:Capture Next Precision Pose:Cancel Precision Level" />
+      <Item Address="194" Memory="2" Length="2" Name="Mount Yaw Staging" RW="3" Min="-18000" Max="18000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+    </Category>
+    <Category Name="Precision Multi-Yaw Level">
+      <Item Address="316" Memory="2" Length="1" Name="Precision Level Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="317" Memory="2" Length="1" Name="Precision Level State" RW="1" Min="0" Max="6" Init="0" Multi="1" UI="3" Label="Idle:Wait Pose:Wait Stationary:Averaging:Solving:Candidate:Rejected" />
+      <Item Address="318" Memory="2" Length="1" Name="Precision Level Expected Pose" RW="1" Min="0" Max="255" Init="255" Multi="1" UI="3" Label="0 deg:90 deg:180 deg:270 deg:0 deg Closure" />
+      <Item Address="319" Memory="2" Length="1" Name="Precision Level Captured Mask" RW="1" Min="0" Max="31" Init="0" Multi="0" UI="8" Label="0 deg:90 deg:180 deg:270 deg:0 deg Closure" />
+      <Item Address="320" Memory="2" Length="4" Name="Precision Level Session" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="324" Memory="2" Length="4" Name="Precision Level Calibration Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="328" Memory="2" Length="4" Name="Precision Level Reset Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="332" Memory="2" Length="4" Name="Precision Level Estimator Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="336" Memory="2" Length="2" Name="Precision Relative Yaw 0" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="338" Memory="2" Length="2" Name="Precision Relative Yaw 90" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="340" Memory="2" Length="2" Name="Precision Relative Yaw 180" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="342" Memory="2" Length="2" Name="Precision Relative Yaw 270" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="344" Memory="2" Length="2" Name="Precision Relative Yaw Closure" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="346" Memory="2" Length="2" Name="Estimated Table Roll" RW="1" Min="-32768" Max="32767" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="348" Memory="2" Length="2" Name="Estimated Table Pitch" RW="1" Min="-32768" Max="32767" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="350" Memory="2" Length="2" Name="Precision Closure Error" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.001" />
+      <Item Address="352" Memory="2" Length="2" Name="Precision Pair Axis Error" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.001" />
+      <Item Address="354" Memory="2" Length="2" Name="Precision Pair Slope Error" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.001" />
+      <Item Address="356" Memory="2" Length="2" Name="Precision Maximum Yaw Error" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="358" Memory="2" Length="2" Name="Precision Candidate Tilt" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" />
+      <Item Address="360" Memory="2" Length="4" Name="Precision Accepted Samples" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="364" Memory="2" Length="4" Name="Precision Rejected Samples" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="368" Memory="2" Length="4" Name="Precision Restart Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="372" Memory="2" Length="4" Name="Precision Rejection Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Wrong Pose:Yaw Continuity:Closure:Pair Axis:Pair Slope:Surface Tilt:Generation:Source:Timeout:Solver" />
+      <Item Address="376" Memory="2" Length="4" Name="Precision Solver Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Equal Weighted:Yaw Preserved:Reversal" />
+    </Category>
+    <Category Name="Manual Robot-Frame Trim">
+      <Item Address="576" Memory="2" Length="1" Name="Manual Trim Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="577" Memory="2" Length="1" Name="Manual Trim State" RW="1" Min="0" Max="4" Init="0" Multi="1" UI="3" Label="Inactive:Active:Candidate:Reboot Pending:Rejected" />
+      <Item Address="578" Memory="2" Length="1" Name="Manual Trim Result" RW="1" Min="0" Max="11" Init="0" Multi="1" UI="3" Label="None:OK:Invalid Candidate:Base Reboot Pending:Dependency Invalid:Persistence Not Ready:Write Failed:Readback Failed:Length Mismatch:Semantic Invalid:Data Mismatch:Invalidation Failed" />
+      <Item Address="579" Memory="2" Length="1" Name="Manual Trim Status" RW="1" Min="0" Max="127" Init="0" Multi="0" UI="8" Label="Active Valid:Candidate Valid:EEPROM Saved:Reboot Required:Dependency Invalid:Save Error:Load Rejected" />
+      <Item Address="580" Memory="2" Length="1" Name="Manual Trim Command" RW="3" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="None:Stage Roll Pitch:Checked Save:Checked Clear" />
+      <Item Address="582" Memory="2" Length="2" Name="Manual Trim Roll Staging" RW="3" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="584" Memory="2" Length="2" Name="Manual Trim Pitch Staging" RW="3" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="586" Memory="2" Length="2" Name="Manual Trim Active Roll" RW="1" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="588" Memory="2" Length="2" Name="Manual Trim Active Pitch" RW="1" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="590" Memory="2" Length="2" Name="Manual Trim Candidate Roll" RW="1" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="592" Memory="2" Length="2" Name="Manual Trim Candidate Pitch" RW="1" Min="-1000" Max="1000" Init="0" Multi="0" UI="4" Unit="deg" Scale="0.01" Sign="32767" />
+      <Item Address="594" Memory="2" Length="2" Name="Manual Trim Saved Version" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="596" Memory="2" Length="4" Name="Manual Trim Quaternion W Q30" RW="1" Min="-2147483648" Max="2147483647" Init="1073741824" Multi="0" UI="4" Unit="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="600" Memory="2" Length="4" Name="Manual Trim Quaternion X Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="604" Memory="2" Length="4" Name="Manual Trim Quaternion Y Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="608" Memory="2" Length="4" Name="Manual Trim Quaternion Z Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="1" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="612" Memory="2" Length="1" Name="Manual Trim Base Source" RW="1" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="Identity:Quick Reference Surface:Manual RPY:Precision Multi-Yaw" />
+      <Item Address="616" Memory="2" Length="4" Name="Manual Trim Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="620" Memory="2" Length="4" Name="Manual Trim Dependency Hash" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Accel Calibration">
+      <Item Address="196" Memory="2" Length="4" Name="Accel Cal Timestamp" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="us" />
+      <Item Address="200" Memory="2" Length="4" Name="Accel Bias X Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="204" Memory="2" Length="4" Name="Accel Bias Y Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="208" Memory="2" Length="4" Name="Accel Bias Z Q20" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="212" Memory="2" Length="4" Name="Accel Scale X Q20" Unit="1" RW="1" Min="-2147483648" Max="2147483647" Init="1048576" Multi="0" UI="4" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="216" Memory="2" Length="4" Name="Accel Scale Y Q20" Unit="1" RW="1" Min="-2147483648" Max="2147483647" Init="1048576" Multi="0" UI="4" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="220" Memory="2" Length="4" Name="Accel Scale Z Q20" Unit="1" RW="1" Min="-2147483648" Max="2147483647" Init="1048576" Multi="0" UI="4" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="224" Memory="2" Length="4" Name="Accel Cal Update Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="228" Memory="2" Length="2" Name="Accel Cal Sample Count" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="230" Memory="2" Length="2" Name="Accel Cal Saved Version" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="232" Memory="2" Length="1" Name="Accel Cal Current Pose" RW="1" Min="0" Max="6" Init="0" Multi="1" UI="3" Label="Auto/None:+X Up:-X Up:+Y Up:-Y Up:+Z Up:-Z Up" />
+      <Item Address="233" Memory="2" Length="1" Name="Accel Cal Captured Mask" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="-:+X Up:-X Up:+Y Up:-Y Up:+Z Up:-Z Up:-" />
+      <Item Address="234" Memory="2" Length="1" Name="Accel Cal Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Valid:Collecting:Motion:Timeout:Saturated:IMU Offline:Solve Error:EEPROM Saved" />
+      <Item Address="235" Memory="2" Length="1" Name="Accel Cal Command" RW="3" Min="0" Max="5" Init="0" Multi="1" UI="3" Label="None:Capture Pose:Solve:Clear:Save:Solve and Verified Save" />
+      <Item Address="236" Memory="2" Length="1" Name="Accel Cal Target Pose" RW="3" Min="0" Max="6" Init="0" Multi="1" UI="3" Label="Auto Detect:+X Up:-X Up:+Y Up:-Y Up:+Z Up:-Z Up" />
+      <Item Address="237" Memory="2" Length="2" Name="Accel Cal Reject Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="8" Label="Offline:Transfer:Configuration:FIFO:FIFO Overflow:FIFO Gap:Timestamp:Gyro Clipped:Accel Clipped" />
+      <Item Address="239" Memory="2" Length="1" Name="Accel Cal Result" RW="1" Min="0" Max="11" Init="0" Multi="1" UI="3" Label="None:OK:Solve Rejected:No Qualified Solution:Persistence Not Ready:Invalid Record:Write Failed:Readback Failed:Length Mismatch:Semantic Invalid:Data Mismatch:Invalidation Failed" />
+    </Category>
+    <Category Name="Production IMU State">
+      <Item Address="260" Memory="2" Length="4" Name="IMU Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="264" Memory="2" Length="8" Name="Integration End Time" RW="1" Min="0" Max="18446744073709551615" Init="0" Multi="0" UI="0" Unit="us" />
+      <Item Address="272" Memory="2" Length="4" Name="Integration DT" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="ns" />
+      <Item Address="276" Memory="2" Length="4" Name="Delta Angle X Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="280" Memory="2" Length="4" Name="Delta Angle Y Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="284" Memory="2" Length="4" Name="Delta Angle Z Q30" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="rad" Scale="0.0000000009313225746154785" Sign="2147483647" />
+      <Item Address="288" Memory="2" Length="4" Name="Delta Velocity X Q24" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="m/s" Scale="0.000000059604644775390625" Sign="2147483647" />
+      <Item Address="292" Memory="2" Length="4" Name="Delta Velocity Y Q24" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="m/s" Scale="0.000000059604644775390625" Sign="2147483647" />
+      <Item Address="296" Memory="2" Length="4" Name="Delta Velocity Z Q24" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Unit="m/s" Scale="0.000000059604644775390625" Sign="2147483647" />
+      <Item Address="300" Memory="2" Length="4" Name="IMU Validity Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Raw Sample:Calibrated:Increments:Attitude:Time Sync:Temperature:Yaw Relative:Delta Angle:Delta Velocity:Gravity Aided:Attitude Coasting" />
+      <Item Address="304" Memory="2" Length="4" Name="IMU Latched Fault Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Config:SPI Transfer:FIFO Gap:FIFO Overflow:Timestamp:Clipping:Numerical:Calibration" />
+      <Item Address="308" Memory="2" Length="4" Name="Calibration Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="312" Memory="2" Length="2" Name="IMU Profile ID" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="3" Label="REV07 1000 Hz acquisition (32 kHz CLKIN, hardware unqualified)" />
+      <Item Address="314" Memory="2" Length="1" Name="Estimator Mode" RW="1" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Invalid:Reserved:VQF 6D" />
+      <Item Address="315" Memory="2" Length="1" Name="Gyro Cal Result" RW="1" Min="0" Max="10" Init="0" Multi="1" UI="3" Label="None:OK:Precondition Rejected:Persistence Not Ready:Invalid Record:Write Failed:Readback Failed:Length Mismatch:Semantic Invalid:Data Mismatch:Invalidation Failed" />
+    </Category>
+    <Category Name="Indirect Address">
+      <Item Address="384" Memory="2" Length="2" Name="Indirect Address {0}" RW="3" Min="0" Max="383" Init="0" Multi="1" UI="5" Continue="1~64" />
+    </Category>
+    <Category Name="Indirect Data">
+      <Item Address="512" Memory="2" Length="1" Name="Indirect Data {0}" RW="3" Min="0" Max="255" Init="0" Multi="1" UI="5" Continue="1~64" />
+    </Category>
+    <Category Name="Sensor Native Raw">
+      <Item Address="624" Memory="2" Length="1" Name="Raw Sensor Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="625" Memory="2" Length="1" Name="Raw Sensor Flags" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Finite Raw Sample:IRQ and DMA Timestamp Valid" />
+      <Item Address="626" Memory="2" Length="1" Name="Raw Sensor Clip Flags" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Accel X:Accel Y:Accel Z:Gyro X:Gyro Y:Gyro Z" />
+      <Item Address="627" Memory="2" Length="1" Name="Raw Sensor Native Status" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="8" Label="Online:Data Ready:FIFO Error:Transfer Error:Config Error:High Resolution:Compatibility Clipped" />
+      <Item Address="628" Memory="2" Length="4" Name="Raw Sensor Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="632" Memory="2" Length="4" Name="Raw Sensor Timestamp" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="us" />
+      <Item Address="636" Memory="2" Length="4" Name="Raw Gyro X" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="640" Memory="2" Length="4" Name="Raw Gyro Y" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="644" Memory="2" Length="4" Name="Raw Gyro Z" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="rad/s" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="648" Memory="2" Length="4" Name="Raw Accel X" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="652" Memory="2" Length="4" Name="Raw Accel Y" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="656" Memory="2" Length="4" Name="Raw Accel Z" RW="1" Min="-2147483648" Max="2147483647" Init="0" Multi="0" UI="4" Chart="1" Unit="g" Scale="0.00000095367431640625" Sign="2147483647" />
+      <Item Address="660" Memory="2" Length="2" Name="Raw Sensor Temperature" RW="1" Min="-32768" Max="32767" Init="0" Multi="0" UI="4" Unit="C" Scale="0.01" Sign="32767" />
+      <Item Address="662" Memory="2" Length="2" Name="Raw Sensor Sample Period" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" Unit="us" />
+    </Category>
+    <Category Name="Factory Data">
+      <Item Address="2816" Memory="2" Length="1" Name="Factory Data Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="2817" Memory="2" Length="1" Name="Factory Data State" RW="1" Min="0" Max="255" Init="0" Multi="1" UI="3" Label="Absent:Valid:Recovered:Corrupt:UID Mismatch:I/O Failure:Invalid Payload" />
+      <Item Address="2818" Memory="2" Length="2" Name="Factory Data Length" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2820" Memory="2" Length="4" Name="Factory Data Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2824" Memory="2" Length="4" Name="Factory Data CRC32" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2828" Memory="2" Length="12" Name="Factory Device UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2840" Memory="2" Length="8" Name="Factory Status Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2848" Memory="2" Length="2" Name="Factory Record Version" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2850" Memory="2" Length="1" Name="Factory Board Kind" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2851" Memory="2" Length="1" Name="Factory Record Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2852" Memory="2" Length="2" Name="Factory Model Number" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2854" Memory="2" Length="2" Name="Factory Record Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2856" Memory="2" Length="4" Name="Factory Production Time" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2860" Memory="2" Length="12" Name="Factory Stored UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2872" Memory="2" Length="12" Name="Factory C5 UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2884" Memory="2" Length="32" Name="Factory Serial Number" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2916" Memory="2" Length="16" Name="Factory Hardware Revision" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2932" Memory="2" Length="24" Name="Factory Lot Number" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2956" Memory="2" Length="20" Name="Factory Data Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+    </Category>
+  </ControlItems>
+</Device>

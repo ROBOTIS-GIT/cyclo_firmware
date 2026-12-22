@@ -1,0 +1,18 @@
+# The optional launcher stages only need these inputs, never the checkout or its .git.
+**
+!tools/sdk/package.json
+!tools/sdk/package-lock.json
+!tools/sdk/tsconfig.json
+!tools/sdk/src/**/*.ts
+!tools/verify_firmware.py
+!tools/host/*.py
+!scripts/robots/k1/*.sh
+!scripts/k1_imu_rev07/*.sh
+!docker/doctor.sh
+!docker/image-key.sh
+!docker/Dockerfile
+!docker/Dockerfile.dockerignore
+!docker/docker-compose.yml
+!docker/requirements.txt
+!docker/packs.sha256
+!LICENSE

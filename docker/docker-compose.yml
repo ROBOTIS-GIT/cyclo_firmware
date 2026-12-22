@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+name: cyclo_firmware_dev${DOCKER_NAME_SUFFIX:-}
+
+x-build: &build
+  context: ..
+  dockerfile: docker/Dockerfile
+
+x-runtime: &runtime
+  pull_policy: never
+  network_mode: none
+  user: "${CYCLO_UID:-1000}:${CYCLO_GID:-1000}"
+  working_dir: /work
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+
+services:
+  cyclo_firmware:
+    <<: *runtime
+    container_name: cyclo_firmware_dev${DOCKER_NAME_SUFFIX:-}
+    image: robotis/cyclo-firmware${DOCKER_NAME_SUFFIX:-}:latest
+    build:
+      <<: *build
+      target: dev
+    volumes:
+      - type: bind
+        source: ..
+        target: /work
+        bind:
+          create_host_path: false
+    # Never install over the developer's host dependencies or native build.
+    tmpfs:
+      - /tmp:mode=1777,exec
+      - /work/tools/sdk/node_modules:mode=1777,exec
+      - /work/tools/sdk/dist:mode=1777,exec
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        cp -R /opt/cyclo/sdk/node_modules/. tools/sdk/node_modules/
+        cp -R /opt/cyclo/sdk/dist/. tools/sdk/dist/
+        cp -R /opt/cyclo/npm/. /tmp/.npm/
+        printf 'offline=true\nupdate-notifier=false\n' > /tmp/.npmrc
+        touch /tmp/sdk-ready
+        exec sleep infinity
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/sdk-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  # Only build on request. The launcher grants USB access per invocation.
+  cyclo_firmware_device:
+    <<: *runtime
+    profiles: [device]
+    image: robotis/cyclo-firmware-device${DOCKER_NAME_SUFFIX:-}:latest
+    build:
+      <<: *build
+      target: device
+    tmpfs:
+      - /tmp:mode=1777

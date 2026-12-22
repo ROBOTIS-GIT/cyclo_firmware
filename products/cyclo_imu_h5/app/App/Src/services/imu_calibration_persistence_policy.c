@@ -1,0 +1,111 @@
+#include "imu_calibration_persistence_policy.h"
+
+#include "icm_dxl_ct.h"
+
+uint8_t imu_calibration_persist_gyro_result_to_public(
+    icm_persist_calibration_save_result_t result)
+{
+    switch (result) {
+    case ICM_PERSIST_CAL_SAVE_OK:
+        return ICM_GYRO_CAL_RESULT_OK;
+    case ICM_PERSIST_CAL_SAVE_NOT_READY:
+        return ICM_GYRO_CAL_RESULT_PERSIST_NOT_READY;
+    case ICM_PERSIST_CAL_SAVE_INVALID_RECORD:
+        return ICM_GYRO_CAL_RESULT_PERSIST_INVALID_RECORD;
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED:
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED_QUARANTINED:
+        return ICM_GYRO_CAL_RESULT_PERSIST_WRITE_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_FAILED:
+        return ICM_GYRO_CAL_RESULT_PERSIST_READBACK_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_LENGTH_MISMATCH:
+        return ICM_GYRO_CAL_RESULT_PERSIST_LENGTH_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_READBACK_SEMANTIC_INVALID:
+        return ICM_GYRO_CAL_RESULT_PERSIST_SEMANTIC_INVALID;
+    case ICM_PERSIST_CAL_SAVE_READBACK_DATA_MISMATCH:
+        return ICM_GYRO_CAL_RESULT_PERSIST_DATA_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_INVALIDATION_FAILED:
+        return ICM_GYRO_CAL_RESULT_PERSIST_INVALIDATION_FAILED;
+    default:
+        return ICM_GYRO_CAL_RESULT_PERSIST_READBACK_FAILED;
+    }
+}
+
+uint8_t imu_calibration_persist_accel_result_to_public(
+    icm_persist_calibration_save_result_t result)
+{
+    switch (result) {
+    case ICM_PERSIST_CAL_SAVE_OK:
+        return ICM_ACCEL_CAL_RESULT_OK;
+    case ICM_PERSIST_CAL_SAVE_NOT_READY:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_NOT_READY;
+    case ICM_PERSIST_CAL_SAVE_INVALID_RECORD:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_INVALID_RECORD;
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED:
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED_QUARANTINED:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_WRITE_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_FAILED:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_READBACK_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_LENGTH_MISMATCH:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_LENGTH_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_READBACK_SEMANTIC_INVALID:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_SEMANTIC_INVALID;
+    case ICM_PERSIST_CAL_SAVE_READBACK_DATA_MISMATCH:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_DATA_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_INVALIDATION_FAILED:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_INVALIDATION_FAILED;
+    default:
+        return ICM_ACCEL_CAL_RESULT_PERSIST_READBACK_FAILED;
+    }
+}
+
+uint8_t imu_calibration_persist_mount_result_to_public(
+    icm_persist_calibration_save_result_t result)
+{
+    switch (result) {
+    case ICM_PERSIST_CAL_SAVE_OK:
+        return ICM_MOUNT_RESULT_OK;
+    case ICM_PERSIST_CAL_SAVE_NOT_READY:
+        return ICM_MOUNT_RESULT_PERSIST_NOT_READY;
+    case ICM_PERSIST_CAL_SAVE_INVALID_RECORD:
+        return ICM_MOUNT_RESULT_INVALID_CANDIDATE;
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED:
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED_QUARANTINED:
+        return ICM_MOUNT_RESULT_PERSIST_WRITE_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_FAILED:
+        return ICM_MOUNT_RESULT_PERSIST_READBACK_FAILED;
+    case ICM_PERSIST_CAL_SAVE_READBACK_LENGTH_MISMATCH:
+        return ICM_MOUNT_RESULT_PERSIST_LENGTH_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_READBACK_SEMANTIC_INVALID:
+        return ICM_MOUNT_RESULT_PERSIST_SEMANTIC_INVALID;
+    case ICM_PERSIST_CAL_SAVE_READBACK_DATA_MISMATCH:
+        return ICM_MOUNT_RESULT_PERSIST_DATA_MISMATCH;
+    case ICM_PERSIST_CAL_SAVE_INVALIDATION_FAILED:
+        return ICM_MOUNT_RESULT_PERSIST_INVALIDATION_FAILED;
+    default:
+        return ICM_MOUNT_RESULT_PERSIST_READBACK_FAILED;
+    }
+}
+
+bool imu_calibration_persist_result_quarantines_key(
+    icm_persist_calibration_save_result_t result)
+{
+    switch (result) {
+    case ICM_PERSIST_CAL_SAVE_WRITE_FAILED_QUARANTINED:
+    case ICM_PERSIST_CAL_SAVE_READBACK_FAILED:
+    case ICM_PERSIST_CAL_SAVE_READBACK_LENGTH_MISMATCH:
+    case ICM_PERSIST_CAL_SAVE_READBACK_SEMANTIC_INVALID:
+    case ICM_PERSIST_CAL_SAVE_READBACK_DATA_MISMATCH:
+    case ICM_PERSIST_CAL_SAVE_INVALIDATION_FAILED:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool imu_calibration_persist_result_is_storage_failure(
+    icm_persist_calibration_save_result_t result)
+{
+    return result != ICM_PERSIST_CAL_SAVE_OK &&
+           result != ICM_PERSIST_CAL_SAVE_NOT_READY &&
+           result != ICM_PERSIST_CAL_SAVE_INVALID_RECORD;
+}

@@ -1,0 +1,37 @@
+name: Firmware bug
+description: Report a build, protocol or board problem
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, follow SECURITY.md. Omit device identifiers,
+        credentials, private network details and calibration records.
+  - type: input
+    id: revision
+    attributes:
+      label: Source commit or package name
+      description: Use git rev-parse HEAD or the downloaded filename. Several boards report FW1.
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Board and build environment
+      description: Give the BOARD value or host test, OS and toolchain version.
+      placeholder: k1_hat_c5-rev07, Linux, Arm GNU Toolchain 14.3.Rel1
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Include the command or packet. For device issues, give the connection path and baud rate.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include a short log if useful. For timing issues, identify both measurement points.
+    validations:
+      required: true

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Device Name="K1 HAT H5" BootLoaderName="Dynamixel Packet Boot Loader" ModelNumber="210" MinimumFirmwareVersion="1" Type="Dynamixel2">
+  <ControlItems>
+    <Item Address="0" Memory="1" Length="2" Name="Model Number" RW="1" Min="0" Max="65535" Init="210" Multi="0" UI="0" />
+    <Item Address="2" Memory="1" Length="4" Name="Model Information" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    <Item Address="6" Memory="1" Length="1" Name="Firmware Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+    <Item Address="7" Memory="1" Length="1" Name="ID" RW="3" Min="0" Max="252" Init="1" Multi="1" UI="3" Label="ID {0}" />
+    <Item Address="8" Memory="1" Length="1" Name="Baud Rate (Bus)" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+    <Item Address="9" Memory="1" Length="1" Name="Return Delay Time" RW="3" Min="0" Max="254" Init="250" Multi="1" UI="5" Unit="usec" Scale="2.0" />
+    <Category Name="Network">
+      <Item Address="19" Memory="1" Length="1" Name="DHCP Enable" RW="3" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="Static:DHCP" />
+      <Item Address="20" Memory="1" Length="4" Name="IP Address" RW="3" Min="0" Max="4294967295" Init="3232286920" Multi="0" UI="21" />
+      <Item Address="24" Memory="1" Length="4" Name="Subnet Mask" RW="3" Min="0" Max="4294967295" Init="4294967040" Multi="0" UI="21" />
+      <Item Address="28" Memory="1" Length="4" Name="Gateway" RW="3" Min="0" Max="4294967295" Init="3232286721" Multi="0" UI="21" />
+    </Category>
+    <Category Name="Socket Protocol">
+      <Item Address="34" Memory="1" Length="1" Name="Socket 1 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+      <Item Address="35" Memory="1" Length="1" Name="Socket 2 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+      <Item Address="36" Memory="1" Length="1" Name="Socket 3 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+      <Item Address="37" Memory="1" Length="1" Name="Socket 4 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+      <Item Address="38" Memory="1" Length="1" Name="Socket 5 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+      <Item Address="39" Memory="1" Length="1" Name="Socket 6 Protocol" RW="3" Min="0" Max="1" Init="1" Multi="1" UI="3" Label="TCP/IP:UDP" />
+    </Category>
+    <Category Name="Socket Port">
+      <Item Address="40" Memory="1" Length="2" Name="Socket 1 Port" RW="3" Min="0" Max="65535" Init="5001" Multi="1" UI="5" />
+      <Item Address="42" Memory="1" Length="2" Name="Socket 2 Port" RW="3" Min="0" Max="65535" Init="5002" Multi="1" UI="5" />
+      <Item Address="44" Memory="1" Length="2" Name="Socket 3 Port" RW="3" Min="0" Max="65535" Init="5003" Multi="1" UI="5" />
+      <Item Address="46" Memory="1" Length="2" Name="Socket 4 Port" RW="3" Min="0" Max="65535" Init="5004" Multi="1" UI="5" />
+      <Item Address="48" Memory="1" Length="2" Name="Socket 5 Port" RW="3" Min="0" Max="65535" Init="5005" Multi="1" UI="5" />
+      <Item Address="50" Memory="1" Length="2" Name="Socket 6 Port" RW="3" Min="0" Max="65535" Init="5006" Multi="1" UI="5" />
+    </Category>
+    <Category Name="DXL Baud Rate">
+      <Item Address="54" Memory="1" Length="1" Name="DXL 1 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="55" Memory="1" Length="1" Name="DXL 2 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="56" Memory="1" Length="1" Name="DXL 3 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="57" Memory="1" Length="1" Name="DXL 4 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="58" Memory="1" Length="1" Name="DXL 5 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="59" Memory="1" Length="1" Name="DXL 6 Baud Rate" RW="3" Min="0" Max="8" Init="8" Multi="1" UI="3" Label="9600 bps:57600 bps:115200 bps:1 Mbps:2 Mbps:3 Mbps:4 Mbps:4.5 Mbps:6 Mbps" />
+      <Item Address="60" Memory="2" Length="1" Name="DXL 1 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="61" Memory="2" Length="1" Name="DXL 2 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="62" Memory="2" Length="1" Name="DXL 3 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="63" Memory="2" Length="1" Name="DXL 4 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="64" Memory="2" Length="1" Name="DXL 5 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="65" Memory="2" Length="1" Name="DXL 6 Applied Baud Rate" RW="1" Min="0" Max="255" Init="8" Multi="0" UI="0" />
+      <Item Address="66" Memory="2" Length="1" Name="Baud Apply Pending Mask" RW="1" Min="0" Max="63" Init="0" Multi="0" UI="0" />
+      <Item Address="67" Memory="2" Length="1" Name="Bridge USB Owner" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="Ethernet:USB" />
+    </Category>
+    <Category Name="VCP Channel Selection">
+      <Item Address="68" Memory="2" Length="1" Name="VCP Requested Channel Mask" RW="3" Min="1" Max="63" Init="31" Multi="0" UI="0" />
+      <Item Address="69" Memory="2" Length="1" Name="VCP Applied Channel Mask" RW="1" Min="1" Max="63" Init="31" Multi="0" UI="0" />
+      <Item Address="70" Memory="2" Length="1" Name="VCP Route State" RW="1" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Ready:Switching:Error" />
+      <Item Address="71" Memory="2" Length="1" Name="VCP Route Last Error" RW="1" Min="0" Max="5" Init="0" Multi="1" UI="3" Label="None:Invalid Mask:Data Port Open:TX Busy:RX Pending:Backend Error" />
+      <Item Address="72" Memory="2" Length="4" Name="VCP Route Switch Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="76" Memory="2" Length="4" Name="VCP Route Reject Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Bridge Profile">
+      <Item Address="80" Memory="2" Length="16" Name="Bridge Profile Header" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="96" Memory="2" Length="84" Name="DXL 1 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="180" Memory="2" Length="84" Name="DXL 2 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="264" Memory="2" Length="84" Name="DXL 3 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="348" Memory="2" Length="84" Name="DXL 4 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="432" Memory="2" Length="84" Name="DXL 5 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="516" Memory="2" Length="84" Name="DXL 6 Bridge Profile" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Control USB Diagnostics">
+      <Item Address="620" Memory="2" Length="4" Name="Control CDC Signature" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" />
+      <Item Address="624" Memory="2" Length="4" Name="Control CDC Backpressure Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="628" Memory="2" Length="4" Name="Control CDC Rearm Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="632" Memory="2" Length="4" Name="Control CDC Invariant Drop Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="636" Memory="2" Length="2" Name="Control CDC Pending Length" RW="1" Min="0" Max="2048" Init="0" Multi="0" UI="0" Unit="byte" />
+      <Item Address="638" Memory="2" Length="2" Name="Control CDC Pending High Water" RW="1" Min="0" Max="2048" Init="0" Multi="0" UI="0" Unit="byte" />
+    </Category>
+    <Category Name="Persistent Fault Log">
+      <Item Address="640" Memory="2" Length="1" Name="Fault Log Format Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="641" Memory="2" Length="1" Name="Fault Log State" RW="1" Min="0" Max="6" Init="0" Multi="1" UI="3" Label="Uninitialized:Ready:Writing:Erase Pending:Clearing:Degraded:Failed" />
+      <Item Address="642" Memory="2" Length="2" Name="Fault Log Record Count" RW="1" Min="0" Max="254" Init="0" Multi="0" UI="0" />
+      <Item Address="644" Memory="2" Length="2" Name="Fault Log Record Capacity" RW="1" Min="0" Max="254" Init="254" Multi="0" UI="0" />
+      <Item Address="646" Memory="2" Length="1" Name="Fault Log Queue Depth" RW="1" Min="0" Max="16" Init="0" Multi="0" UI="0" />
+      <Item Address="647" Memory="2" Length="1" Name="Fault Log Queue Capacity" RW="1" Min="0" Max="16" Init="16" Multi="0" UI="0" />
+      <Item Address="648" Memory="2" Length="4" Name="Fault Log Oldest Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="652" Memory="2" Length="4" Name="Fault Log Newest Sequence" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="656" Memory="2" Length="4" Name="Fault Log Boot ID" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="660" Memory="2" Length="4" Name="Fault Log Dropped Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="664" Memory="2" Length="4" Name="Fault Log Corruption Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="668" Memory="2" Length="4" Name="Fault Log Flash Error Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="672" Memory="2" Length="4" Name="Fault Log Deferred Erase Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="676" Memory="2" Length="4" Name="Fault Log Query Sequence" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="5" />
+      <Item Address="680" Memory="2" Length="1" Name="Fault Log Query Status" RW="1" Min="0" Max="3" Init="0" Multi="1" UI="3" Label="Idle:Found:Not Found:Busy" />
+      <Item Address="681" Memory="2" Length="1" Name="Fault Log Last Error" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="688" Memory="2" Length="64" Name="Fault Log Selected Record" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="752" Memory="2" Length="4" Name="Fault Log Clear Command" RW="3" Min="0" Max="4294967295" Init="0" Multi="0" UI="5" />
+    </Category>
+    <Category Name="Bridge Status">
+      <Item Address="768" Memory="2" Length="1" Name="Bridge Status Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="769" Memory="2" Length="1" Name="Bridge Busy Mask" RW="1" Min="0" Max="63" Init="0" Multi="0" UI="0" />
+      <Item Address="770" Memory="2" Length="1" Name="Bridge UDP Mask" RW="1" Min="0" Max="63" Init="63" Multi="0" UI="0" />
+      <Item Address="771" Memory="2" Length="1" Name="Bridge Config Pending Mask" RW="1" Min="0" Max="63" Init="0" Multi="0" UI="0" />
+      <Item Address="772" Memory="2" Length="4" Name="Socket 1 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="776" Memory="2" Length="4" Name="Socket 2 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="780" Memory="2" Length="4" Name="Socket 3 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="784" Memory="2" Length="4" Name="Socket 4 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="788" Memory="2" Length="4" Name="Socket 5 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="792" Memory="2" Length="4" Name="Socket 6 Peer Conflict Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Service Socket Transport Profile">
+      <Item Address="800" Memory="2" Length="1" Name="Service Socket Profile Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="801" Memory="2" Length="1" Name="Service Socket State" RW="1" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Idle:TX Pending:Recovery" />
+      <Item Address="802" Memory="2" Length="1" Name="Service Socket Last Error" RW="1" Min="0" Max="5" Init="0" Multi="1" UI="3" Label="None:Invalid Argument:Busy:Submit:Precommit:Ambiguous" />
+      <Item Address="804" Memory="2" Length="4" Name="Service Socket Send OK Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="808" Memory="2" Length="4" Name="Service Socket Backpressure Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="812" Memory="2" Length="4" Name="Service Socket Failed Send Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="816" Memory="2" Length="4" Name="Service Socket Ambiguous Send Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="820" Memory="2" Length="4" Name="Service Socket Rejected Submit Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="824" Memory="2" Length="4" Name="Service Socket Max Process Time" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="usec" />
+      <Item Address="828" Memory="2" Length="4" Name="Service Socket Budget Violation Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+    </Category>
+    <Category Name="Ethernet Startup Recovery">
+      <Item Address="832" Memory="2" Length="1" Name="Ethernet Startup Profile Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="833" Memory="2" Length="1" Name="Ethernet Startup State" RW="1" Min="0" Max="10" Init="0" Multi="1" UI="3" Label="Reset Assert:Reset Low:Reset Settle:Check Registers:Soft Reset Wait:Check Reset:Configure:Wait Network Owner:Ready:Retry Wait:Exhausted" />
+      <Item Address="834" Memory="2" Length="1" Name="Ethernet Ready" RW="1" Min="0" Max="1" Init="0" Multi="1" UI="3" Label="Not Ready:Ready" />
+      <Item Address="835" Memory="2" Length="1" Name="Ethernet Startup Attempt" RW="1" Min="0" Max="3" Init="0" Multi="0" UI="0" />
+      <Item Address="836" Memory="2" Length="1" Name="Ethernet Startup Last Error" RW="1" Min="0" Max="10" Init="0" Multi="1" UI="3" Label="None:Chip ID:Bus Width:RTR Readback:Post Reset ID:Reset Timeout:Layout:Memory Readback:Network Readback:Initialize:Clock Stalled" />
+      <Item Address="837" Memory="2" Length="1" Name="Ethernet Startup Last Register" RW="1" Min="0" Max="37" Init="0" Multi="0" UI="0" />
+      <Item Address="838" Memory="2" Length="2" Name="Ethernet Startup Actual Value" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="840" Memory="2" Length="2" Name="Ethernet Startup Expected Value" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="842" Memory="2" Length="1" Name="Ethernet Startup Attempt Limit" RW="1" Min="0" Max="3" Init="3" Multi="0" UI="0" />
+      <Item Address="844" Memory="2" Length="4" Name="Ethernet Startup Failure Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="848" Memory="2" Length="4" Name="Ethernet Startup Retry Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="852" Memory="2" Length="4" Name="Ethernet Startup Last Failure Uptime" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="ms" />
+      <Item Address="856" Memory="2" Length="4" Name="Ethernet Startup Recovered Count" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="860" Memory="2" Length="4" Name="Ethernet Startup Last Success Uptime" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" Unit="ms" />
+    </Category>
+    <Category Name="Factory Data">
+      <Item Address="2816" Memory="2" Length="1" Name="Factory Data Schema" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="2817" Memory="2" Length="1" Name="Factory Data State" RW="1" Min="0" Max="255" Init="0" Multi="1" UI="3" Label="Absent:Valid:Recovered:Corrupt:UID Mismatch:I/O Failure:Invalid Payload" />
+      <Item Address="2818" Memory="2" Length="2" Name="Factory Data Length" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2820" Memory="2" Length="4" Name="Factory Data Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2824" Memory="2" Length="4" Name="Factory Data CRC32" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2828" Memory="2" Length="12" Name="Factory Device UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2840" Memory="2" Length="8" Name="Factory Status Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2848" Memory="2" Length="2" Name="Factory Record Version" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2850" Memory="2" Length="1" Name="Factory Board Kind" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2851" Memory="2" Length="1" Name="Factory Record Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2852" Memory="2" Length="2" Name="Factory Model Number" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2854" Memory="2" Length="2" Name="Factory Record Flags" RW="1" Min="0" Max="65535" Init="0" Multi="0" UI="0" />
+      <Item Address="2856" Memory="2" Length="4" Name="Factory Production Time" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
+      <Item Address="2860" Memory="2" Length="12" Name="Factory Stored UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2872" Memory="2" Length="12" Name="Factory C5 UID" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2884" Memory="2" Length="32" Name="Factory Serial Number" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2916" Memory="2" Length="16" Name="Factory Hardware Revision" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2932" Memory="2" Length="24" Name="Factory Lot Number" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+      <Item Address="2956" Memory="2" Length="20" Name="Factory Data Reserved" RW="1" Min="0" Max="255" Init="0" Multi="0" UI="0" />
+    </Category>
+  </ControlItems>
+</Device>

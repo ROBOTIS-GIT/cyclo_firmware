@@ -1,0 +1,49 @@
+{
+  "accel_aaf_candidate_hz": 585,
+  "accel_ui_filter": "first_order_lpf_bw_odr_over_2_code_0",
+  "afsr": {
+    "clear_bits": [
+      7
+    ],
+    "set_bits": [
+      6
+    ],
+    "status": "provisional_readback_required"
+  },
+  "gyro_aaf_candidate_hz": 585,
+  "gyro_ui_filter": "first_order_lpf_bw_odr_over_2_code_0",
+  "id": 0,
+  "odr_hz": 1000,
+  "output_hz": 1000,
+  "profile": "production_1k",
+  "schema": 3,
+  "software_antialias": {
+    "coefficient_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "cutoff_hz": null,
+    "generator": "bypass",
+    "mode": "bypass",
+    "order": 0,
+    "sos": [],
+    "stage": "calibrated_control_data_before_1000hz_preintegration"
+  },
+  "timestamp": {
+    "board_variants": {
+      "BSS10_A01_E001_REV07": {
+        "clock_source": "external_clkin_exact_32khz",
+        "frequency_hz": 32000,
+        "rtc_mode": true,
+        "scale_numerator": 125,
+        "scale_denominator": 4,
+        "status": "hardware_unqualified"
+      }
+    },
+    "clock_source_policy": "explicit_mcu_generated_32000hz_pa8_tim1_ch1",
+    "field": "delta_since_last_odr",
+    "override_policy": "no_internal_clock_or_INT2_override",
+    "resolution_us": 1,
+    "status": "source_bound_in_binary_and_effective_build_manifest"
+  },
+  "watermark": 1,
+  "nominal_sensor_odr_hz": 1000,
+  "acquisition_hz": 1000
+}

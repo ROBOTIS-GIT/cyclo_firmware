@@ -1,0 +1,50 @@
+name: Containers
+on:
+  push:
+    paths:
+      - .github/workflows/containers.yml
+      - .gitmodules
+      - external/**
+      - docker/**
+      - tools/docker
+      - tools/sdk/**
+      - tools/verify_firmware.py
+      - tools/host/**
+      - tools/package_firmware.py
+      - tools/generate_models.py
+      - models/**
+      - scripts/**
+      - tests/**
+      - Makefile
+  pull_request:
+    paths:
+      - .github/workflows/containers.yml
+      - .gitmodules
+      - external/**
+      - docker/**
+      - tools/docker
+      - tools/sdk/**
+      - tools/verify_firmware.py
+      - tools/host/**
+      - tools/package_firmware.py
+      - tools/generate_models.py
+      - models/**
+      - scripts/**
+      - tests/**
+      - Makefile
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check optional radio sources
+        run: |
+          git config -f .gitmodules --get-regexp '^submodule[.].*[.]url$' | awk '{print $2}' | sort > "$RUNNER_TEMP/urls"
+          printf '%s\n' https://github.com/ROBOTIS-GIT/{ExpressLRS,Targets,edgetx}.git | sort | diff - "$RUNNER_TEMP/urls"
+      - run: ./docker/test.sh

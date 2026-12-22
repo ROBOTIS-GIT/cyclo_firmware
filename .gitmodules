@@ -1,0 +1,11 @@
+[submodule "external/edgetx-k1-custom"]
+	path = external/edgetx-k1-custom
+	url = https://github.com/ROBOTIS-GIT/edgetx.git
+[submodule "external/ExpressLRS"]
+	path = external/ExpressLRS
+	url = https://github.com/ROBOTIS-GIT/ExpressLRS.git
+	branch = feature-k1-rx
+[submodule "external/Targets"]
+	path = external/Targets
+	url = https://github.com/ROBOTIS-GIT/Targets.git
+	branch = feature-ai-sapiens-rx
