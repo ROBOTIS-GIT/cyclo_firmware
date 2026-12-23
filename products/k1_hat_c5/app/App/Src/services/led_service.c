@@ -137,19 +137,19 @@ static rgb_t dxl_transport_fault_color(uint32_t elapsed_ms)
   const uint16_t phase = (uint16_t)(elapsed_ms % 1000u);
 
   if (phase < 100u) {
-    return (rgb_t){ 0u, 0u, 255u };
+    return (rgb_t){ 0u, 255u, 255u };
   }
   if (phase < 180u) {
     return (rgb_t){ 0u, 0u, 0u };
   }
   if (phase < 280u) {
-    return (rgb_t){ 0u, 0u, 255u };
+    return (rgb_t){ 0u, 255u, 255u };
   }
   if (phase < 360u) {
     return (rgb_t){ 0u, 0u, 0u };
   }
   if (phase < 460u) {
-    return (rgb_t){ 0u, 0u, 255u };
+    return (rgb_t){ 0u, 255u, 255u };
   }
   return (rgb_t){ 0u, 0u, 0u };
 }
@@ -203,11 +203,11 @@ static rgb_t status_color(uint32_t elapsed_ms, uint8_t state)
 {
   switch (state) {
   case K1_SYSTEM_STATUS_BMS_FAULT:
-    return color_scaled(0u, 255u, 56u,
+    return color_scaled(255u, 255u, 0u,
                         (elapsed_ms % 1000u) < 700u ? 255u : 80u);
   case K1_SYSTEM_STATUS_BMS_COMM_ERROR:
     return double_blink(elapsed_ms) ?
-             (rgb_t){ 0u, 255u, 56u } :
+             (rgb_t){ 255u, 255u, 0u } :
              (rgb_t){ 0u, 0u, 0u };
   case K1_SYSTEM_STATUS_FAULT:
     return dxl_transport_fault_color(elapsed_ms);
