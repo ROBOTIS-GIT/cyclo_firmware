@@ -132,26 +132,12 @@ static rgb_t color_scaled(uint8_t r, uint8_t g, uint8_t b, uint8_t scale)
   return color;
 }
 
-static rgb_t dxl_transport_fault_color(uint32_t elapsed_ms)
+static uint8_t triple_blink(uint32_t elapsed_ms)
 {
   const uint16_t phase = (uint16_t)(elapsed_ms % 1000u);
-
-  if (phase < 100u) {
-    return (rgb_t){ 0u, 255u, 255u };
-  }
-  if (phase < 180u) {
-    return (rgb_t){ 0u, 0u, 0u };
-  }
-  if (phase < 280u) {
-    return (rgb_t){ 0u, 255u, 255u };
-  }
-  if (phase < 360u) {
-    return (rgb_t){ 0u, 0u, 0u };
-  }
-  if (phase < 460u) {
-    return (rgb_t){ 0u, 255u, 255u };
-  }
-  return (rgb_t){ 0u, 0u, 0u };
+  return (uint8_t)((phase < 100u) ||
+                   ((phase >= 180u) && (phase < 280u)) ||
+                   ((phase >= 360u) && (phase < 460u)));
 }
 
 static rgb_t normal_heartbeat_color(uint32_t elapsed_ms)
@@ -206,11 +192,13 @@ static rgb_t status_color(uint32_t elapsed_ms, uint8_t state)
     return color_scaled(255u, 255u, 0u,
                         (elapsed_ms % 1000u) < 700u ? 255u : 80u);
   case K1_SYSTEM_STATUS_BMS_COMM_ERROR:
-    return double_blink(elapsed_ms) ?
+    return triple_blink(elapsed_ms) ?
              (rgb_t){ 255u, 255u, 0u } :
              (rgb_t){ 0u, 0u, 0u };
   case K1_SYSTEM_STATUS_FAULT:
-    return dxl_transport_fault_color(elapsed_ms);
+    return triple_blink(elapsed_ms) ?
+             (rgb_t){ 0u, 255u, 255u } :
+             (rgb_t){ 0u, 0u, 0u };
   case K1_SYSTEM_STATUS_BOOTLOADER_PENDING:
     return blink(elapsed_ms, 160u, 80u) ?
              (rgb_t){ 255u, 255u, 255u } :
@@ -224,13 +212,13 @@ static rgb_t status_color(uint32_t elapsed_ms, uint8_t state)
                         breathe(elapsed_ms, 1400u, 24u, 255u));
   case K1_SYSTEM_STATUS_ELRS_FAILSAFE:
     return double_blink(elapsed_ms) ?
-             (rgb_t){ 255u, 0u, 255u } :
+             (rgb_t){ 255u, 255u, 0u } :
              (rgb_t){ 0u, 0u, 0u };
   case K1_SYSTEM_STATUS_MASTER_TIMEOUT:
     return (rgb_t){ 255u, 120u, 0u };
   case K1_SYSTEM_STATUS_ELRS_NO_SIGNAL:
     return blink(elapsed_ms, 1000u, 300u) ?
-             (rgb_t){ 255u, 0u, 255u } :
+             (rgb_t){ 255u, 255u, 0u } :
              (rgb_t){ 0u, 0u, 0u };
   case K1_SYSTEM_STATUS_NORMAL:
   default:
