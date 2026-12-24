@@ -38,7 +38,7 @@ including [app-build.mk](products/app-build.mk).
 Keep each application binary next to its unstripped ELF. Both matrix checks
 regenerate the binary from that ELF and compare every byte. They check for
 selected instrumentation state in the profile build and reject it in the
-product build. Update [the marker list](tests/check_images.py) if a recorder
+product build. Update [the marker list](tools/check_images.py) if a recorder
 changes its symbol names. Operational traffic counters are available in
 both builds.
 

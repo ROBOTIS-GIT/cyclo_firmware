@@ -11,6 +11,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import check_images
 import package_firmware as package
 from verify_firmware import verify
 
@@ -66,7 +67,63 @@ class PackageTest(unittest.TestCase):
         manifest = json.loads(files["manifest.json"])
         info = verify(manifest, C5, self.apps[C5], require_release=True)
         self.assertEqual(set(manifest["boards"]), {C5})
-        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json", info["file"]})
+        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json",
+                                      "RELEASE_NOTES.md", info["file"]})
+        notes = files["RELEASE_NOTES.md"].decode()
+        self.assertTrue(notes.startswith("## " + manifest["tag"] + "\n"))
+        self.assertIn(f"| K1 HAT C5 | 213 | REV05 | {info['fw']} |", notes)
+        self.assertIn(f"/releases/download/{manifest['tag']}/{info['file']})", notes)
+        self.assertIn(f"/blob/{manifest['tag']}/docs/flashing.md#update-only-the-app", notes)
+        self.assertNotIn("REV07", notes)
+        self.assertNotIn("k1_hat_c5-rev07", notes)
+        self.assertNotIn("CYCLO IMU H5", notes)
+
+    def test_product_versions_are_independent_of_release_tag(self):
+        entry = """## v1.2.0
+### K1 HAT H5 (FW2)
+- Updated bridge.
+### K1 HAT C5 (FW1)
+- No changes.
+### CYCLO IMU H5 (FW1)
+- No changes.
+"""
+        versions = {"k1_hat_h5": 2, "k1_hat_c5": 1, "cyclo_imu_h5": 1}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for product, version in versions.items():
+                header, macro = check_images.VERSION_HEADERS[product]
+                path = root / "products" / product / "app" / header
+                path.parent.mkdir(parents=True)
+                path.write_text(f"#define {macro} {version}u\n")
+            (root / "CHANGELOG.md").write_text(entry)
+            files = package.bundle(COMMIT, "compiler", {"k1_hat_h5-rev05": b"hub"}, self.notices, root=root)
+            info = json.loads(files["manifest.json"])["boards"]["k1_hat_h5-rev05"]
+            self.assertEqual(info["fw"], 2)
+            self.assertIn("-fw2-", info["file"])
+            boards = {"k1_hat_h5-rev05": {"model": 210, "fw": 2, "file": "hub.bin"},
+                      C5: {"model": 213, "fw": 1, "file": "power.bin"}}
+            tag, notes = package.release_notes(entry, boards, "v1.2.0", root=root)
+            self.assertEqual(tag, "v1.2.0")
+            self.assertIn("H5 | 210 | REV05 | 2 |", notes)
+            self.assertIn("C5 | 213 | REV05 | 1 |", notes)
+            self.assertNotIn("IMU", notes)
+            for bad in (entry.replace("FW2", "FW1"), entry + entry,
+                        entry.replace("v1.2.0", "v1.02.0"), entry + "## v2.0.0\n",
+                        entry.replace("- Updated bridge.", ""), entry.split("### CYCLO")[0]):
+                with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                    package.release_notes(bad, boards, root=root)
+            with self.assertRaises(SystemExit):
+                package.release_notes(entry, boards, "v1.1.0", root=root)
+
+    def test_invalid_version_header(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "products/k1_hat_h5/app/Core/Inc/hub_settings.h"
+            path.parent.mkdir(parents=True)
+            for value in ("", "0", "256", "01", "1+1", "1\n#define FW_VER 2"):
+                path.write_text(f"#define FW_VER {value}\n")
+                with self.subTest(value=value), self.assertRaises(SystemExit):
+                    check_images.firmware_version("k1_hat_h5", root)
 
     def test_bad_evidence(self):
         for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):
@@ -91,6 +148,12 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(candidate["boards"][IMU]["imu_manifest"], meta)
             with self.assertRaises(SystemExit):
                 self.files(self.completed(IMU))
+            meta.update(flags=0, sensor_to_body_qualification="PRODUCTION", qualification_marking="PRODUCTION")
+            self.files(self.completed(IMU))
+            for bit in (0, 1, 6):
+                meta["flags"] = 1 << bit
+                with self.subTest(bit=bit), self.assertRaises(SystemExit):
+                    self.files(self.completed(IMU))
             for bit in (2, 3, 5, 14):
                 meta["flags"] = 1 << bit
                 with self.subTest(bit=bit), self.assertRaises(SystemExit):

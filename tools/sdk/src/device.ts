@@ -24,11 +24,15 @@ export function checkId(id: number) {
   return id;
 }
 
-export async function identify(client: DynamixelClient, product: Product, timeout = 1000) {
+export async function identify(client: DynamixelClient, product: Product, timeout = 1000,
+    phase: "current" | "entry" = "current") {
   checkId(client.getId());
   const ping = await client.ping(timeout);
   const model = models[product];
-  if (ping.modelNumber !== model.model || ping.firmwareVersion !== model.fw)
+  // Only bootloader entry may start from an older compatible application.
+  const minimum = phase === "entry" ? model.minFw : model.fw;
+  if (ping.modelNumber !== model.model || !Number.isInteger(ping.firmwareVersion) ||
+      ping.firmwareVersion < minimum || ping.firmwareVersion > model.fw)
     throw new Error("unexpected device model or firmware version");
   const ct = await client.read(0, 10, timeout);
   if (readU16LE(ct, 0) !== ping.modelNumber || ct[6] !== ping.firmwareVersion || ct[7] !== ping.id || ct[8] > 8)

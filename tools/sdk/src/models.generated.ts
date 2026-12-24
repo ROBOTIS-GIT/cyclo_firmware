@@ -2,7 +2,7 @@
 import { field } from "./register.js";
 
 export const models = {
-  k1_hat_c5: { model: 213, fw: 1, registers: {
+  k1_hat_c5: { model: 213, minFw: 1, fw: 1, registers: {
     "Model Number": field(0, 2, false, 0, 65535, 1.0, "1"),
     "Model Information": field(2, 4, false, 0, 4294967295, 1.0, "1"),
     "Firmware Version": field(6, 1, false, 0, 255, 1.0, "1"),
@@ -258,7 +258,7 @@ export const models = {
     "Remote 2 Reboot Required": field(1861, 1, false, 0, 0, 1.0, "1"),
     "Remote Reserved": field(1862, 2, false, 0, 0, 1.0, "1"),
   } },
-  k1_hat_h5: { model: 210, fw: 1, registers: {
+  k1_hat_h5: { model: 210, minFw: 1, fw: 1, registers: {
     "Model Number": field(0, 2, false, 0, 65535, 1.0, "1"),
     "Model Information": field(2, 4, false, 0, 4294967295, 1.0, "1"),
     "Firmware Version": field(6, 1, false, 0, 255, 1.0, "1"),
@@ -386,7 +386,7 @@ export const models = {
     "Factory Lot Number": field(2932, 24, false, "0", "255", 1.0, "1", "bytes"),
     "Factory Data Reserved": field(2956, 20, false, "0", "255", 1.0, "1", "bytes"),
   } },
-  cyclo_imu_h5: { model: 6040, fw: 1, registers: {
+  cyclo_imu_h5: { model: 6040, minFw: 1, fw: 1, registers: {
     "Model Number": field(0, 2, false, 0, 65535, 1.0, "1"),
     "Model Information": field(2, 4, false, 0, 4294967295, 1.0, "1"),
     "Firmware Version": field(6, 1, false, 0, 255, 1.0, "1"),

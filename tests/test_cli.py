@@ -16,6 +16,9 @@ from contextlib import ExitStack
 from hashlib import sha256
 from ipaddress import IPv4Address
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from check_images import firmware_version, APPLICATIONS
+
 CLI = ["node", "tools/sdk/dist/cli.js"]
 # H5 has fixed ports. Give concurrent Linux package and transfer tests
 # distinct loopback addresses so they cannot consume each other's packets.
@@ -37,8 +40,9 @@ def crc16(data):
 
 
 def application(model):
+    fw = next(firmware_version(key) for key, (_, number, _) in APPLICATIONS.items() if number == model)
     table = bytearray(4096)
-    struct.pack_into("<H4xBBB", table, 0, model, 1, 7, 8)
+    struct.pack_into("<H4xBBB", table, 0, model, fw, 7, 8)
     table[28:40] = table[2828:2840] = UID
     table[39], table[59], table[65] = (1 if model == 210 else UID[-1]), 8, 8
     table[80:92] = b"BPRF" + bytes([1,0,250,0,6,84,96,0])
@@ -233,7 +237,7 @@ class Rig(ExitStack):
     def flash(self, *extra):
         args = (["scripts/robots/k1/flash_c5_app.sh", "--board-revision", "rev07", "--hat", HOST,
                  "--h5-id", "7", "--h5-uid", UID.hex()] if self.hat else
-                ["scripts/k1_imu_rev07/flash_app.sh", "--port", self.port, "--allow-characterization"])
+                ["scripts/k1_imu_rev07/flash_app.sh", "--port", self.port])
         args += ["--app", self.image, "--id", "7", "--sha256", sha256(self.image.read_bytes()).hexdigest(), *extra]
         before = len(self.packets)
         assert self.run(*args)["result"]["dryRun"] and len(self.packets) == before

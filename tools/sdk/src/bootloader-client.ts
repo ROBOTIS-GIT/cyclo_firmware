@@ -64,6 +64,7 @@ function assertImageMatchesBootloader(identity: ImageIdentity, info: BootInfo): 
 
 export function assertIcmImuManifestFlashPolicy(
   manifest: IcmImuBuildManifest,
+  allowCharacterization = false,
 ): void {
   if (manifest.usesStm32c5CordicHil) {
     throw new Error(
@@ -75,10 +76,12 @@ export function assertIcmImuManifestFlashPolicy(
   if (manifest.isAnalysisOnlyNotFlashable) {
     throw new Error(
       "refusing ICM analysis-only/non-flashable firmware; " +
-        "select a deployable characterization artifact; " +
+        "select a production image; " +
         "no BEGIN or erase was sent",
     );
   }
+  if (!allowCharacterization && (manifest.flags & 0x4b || manifest.sensorToBodyQualification.includes("DEFERRED")))
+    throw new Error("IMU build is unqualified for production; use --allow-characterization for bench work");
   const hasProductionEstimator =
     manifest.outputRateHz > 0 || manifest.usesFixedDefaultVqf1khz;
   if (hasProductionEstimator && !manifest.usesStm32c5CordicMath) {
@@ -304,7 +307,7 @@ export class BootloaderClient {
   }
 
   async flash(image: Uint8Array, onProgress?: (done: number, total: number) => void, version = 1, expectedBoardId?: string, requiredBaudIndex?: number,
-      checks?: {board: Board; expectEmpty?: boolean; signal?: AbortSignal}): Promise<BootInfo> {
+      checks?: {board: Board; allowCharacterization?: boolean; expectEmpty?: boolean; signal?: AbortSignal}): Promise<BootInfo> {
     const info = await this.info();
     if (expectedBoardId != null && info.boardId !== expectedBoardId) {
       throw new Error(`unexpected bootloader board ID ${info.boardId}; expected ${expectedBoardId}; no BEGIN or erase was sent`);
@@ -333,7 +336,7 @@ export class BootloaderClient {
     }
     if (imuManifest) {
       assertIcmImuBuildManifestMatchesBoard(imuManifest, info.boardId);
-      assertIcmImuManifestFlashPolicy(imuManifest);
+      assertIcmImuManifestFlashPolicy(imuManifest, checks?.allowCharacterization);
     }
     return this.transferValidatedApp(info, image, version, requiredBaudIndex, onProgress, checks?.signal);
   }

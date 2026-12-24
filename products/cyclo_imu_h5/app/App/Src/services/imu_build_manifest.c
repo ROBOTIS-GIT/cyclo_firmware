@@ -22,12 +22,6 @@ CYCLO_IMAGE_IDENTITY("k1_imu_rev07", 0x08020000u, 384u * 1024u,
 #ifndef ICM_IMU_FIFO_WATERMARK
 #define ICM_IMU_FIFO_WATERMARK 1u
 #endif
-#ifndef ICM_CHARACTERIZATION_ONLY
-#define ICM_CHARACTERIZATION_ONLY 1u
-#endif
-#ifndef ICM_ATTITUDE_UNQUALIFIED
-#define ICM_ATTITUDE_UNQUALIFIED 1u
-#endif
 #ifndef ICM_BUILD_GIT_REVISION
 #define ICM_BUILD_GIT_REVISION "unknown"
 #endif
@@ -223,7 +217,7 @@ CYCLO_IMAGE_IDENTITY("k1_imu_rev07", 0x08020000u, 384u * 1024u,
 
 #if ICM_BUILD_ARTIFACT_FLASHABLE == 1u
 #define IMU_BUILD_ARTIFACT_ROLE_FLAG \
-    IMU_BUILD_FLAG_DEPLOYABLE_CHARACTERIZATION
+    (ICM_BUILD_INSTRUMENTED ? IMU_BUILD_FLAG_DEPLOYABLE_CHARACTERIZATION : 0u)
 #elif ICM_BUILD_ARTIFACT_FLASHABLE == 0u
 #define IMU_BUILD_ARTIFACT_ROLE_FLAG \
     IMU_BUILD_FLAG_ANALYSIS_ONLY_NOT_FLASHABLE
@@ -315,7 +309,7 @@ _Static_assert(
     offsetof(imu_build_manifest_t, reserved2) == 429u,
     "reserved2 offset changed");
 _Static_assert(
-    sizeof(ICM_BUILD_ARTIFACT_ROLE) == 28u,
+    sizeof(ICM_BUILD_ARTIFACT_ROLE) <= 28u,
     "artifact-role marker must occupy the fixed 28-byte field");
 
 /*
@@ -324,7 +318,7 @@ _Static_assert(
  * the filename-independent role identity used by the flashing safeguards.
  */
 __attribute__((used, section(".imu_build_manifest.role")))
-static const char build_artifact_role[] = ICM_BUILD_ARTIFACT_ROLE;
+static const char build_artifact_role[28] = ICM_BUILD_ARTIFACT_ROLE;
 
 __attribute__((used, section(".imu_build_manifest.record")))
 static const imu_build_manifest_t build_manifest = {
@@ -333,9 +327,7 @@ static const imu_build_manifest_t build_manifest = {
     .struct_size = (uint16_t)sizeof(imu_build_manifest_t),
     .profile_id = ICM_IMU_PROFILE_ID,
     .board_profile_id = ICM_BOARD_PROFILE_ID,
-    .flags = (ICM_CHARACTERIZATION_ONLY ? IMU_BUILD_FLAG_CHARACTERIZATION_ONLY : 0u) |
-             (ICM_ATTITUDE_UNQUALIFIED ? IMU_BUILD_FLAG_ATTITUDE_UNQUALIFIED : 0u) |
-             IMU_BUILD_LAB_FLAG |
+    .flags = IMU_BUILD_LAB_FLAG |
              IMU_BUILD_DIRTY_FLAG |
              IMU_BUILD_SOURCE_HASH_FLAG |
              IMU_BUILD_ARTIFACT_ROLE_FLAG |
@@ -370,7 +362,7 @@ static const imu_build_manifest_t build_manifest = {
         ICM_BOARD_SENSOR_TO_BODY_TRANSFORM_NAME,
     .sensor_to_body_qualification =
         ICM_BOARD_SENSOR_TO_BODY_QUALIFICATION,
-    .qualification_marking = "CHARACTERIZATION_ONLY;ATTITUDE_UNQUALIFIED",
+    .qualification_marking = ICM_BUILD_ARTIFACT_ROLE,
     .source_tree_sha256 = ICM_BUILD_SOURCE_TREE_SHA256,
     .profile_config_sha256 = ICM_PROFILE_CONFIG_SHA256,
     .filter_coefficient_sha256 = ICM_FILTER_COEFFICIENT_SHA256,

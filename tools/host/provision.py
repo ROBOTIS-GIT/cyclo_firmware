@@ -41,7 +41,6 @@ def arguments(kind, argv):
         p.add_argument("--stlink", help="exact IMU ST-LINK serial")
         p.add_argument("--port", help="U2D2 TTY")
         p.add_argument("--usb-serial", help="exact U2D2 serial from list-ports")
-        p.add_argument("--allow-characterization", action="store_true", help="accept unqualified IMU bench image")
     a = p.parse_args(argv)
     a.kind = kind
     a.serials = {"c5": a.c5_stlink, "h5": a.h5_stlink} if kind == "hat" else {"imu": a.stlink}
@@ -56,8 +55,8 @@ def arguments(kind, argv):
         a.serials = {role: serial.upper() for role, serial in a.serials.items()}
         if len(set(a.serials.values())) != len(a.serials):
             p.error("C5 and H5 need different ST-LINK probes")
-    if kind == "imu" and (a.preflight or a.execute) and not (a.port and a.usb_serial and a.allow_characterization):
-        p.error("supply --port, --usb-serial and --allow-characterization for the IMU bench fixture")
+    if kind == "imu" and (a.preflight or a.execute) and not (a.port and a.usb_serial):
+        p.error("supply --port and --usb-serial for the IMU bench fixture")
     return a
 
 
@@ -112,7 +111,8 @@ def status(plan, role, ident, wait=False):
             time.sleep(.25)
     identity = result["identity"]
     require((identity["id"], identity["baudIndex"], identity["modelNumber"], identity["firmwareVersion"])
-            == (ident, 8, TARGETS[role][2], 1), f"{role}: unexpected post-install identity")
+            == (ident, 8, TARGETS[role][2], plan["devices"][role]["firmware"]["fw"]),
+            f"{role}: unexpected post-install identity")
     if role != "c5":
         require(result.get("uid") == plan["targets"][role]["uid"], f"{role}: application and SWD UIDs differ")
     return result
@@ -147,8 +147,7 @@ def transfer(plan, tmp, role):
     image = device["firmware"]["images"]["app"]["bin"]
     args = ["--board", device["board"], "--id", "1", "--app", tmp / image["file"], "--sha256", image["sha256"]]
     if role == "imu":
-        args.extend(["--port", plan["endpoint"]["port"], "--usb-serial", plan["endpoint"]["serial"],
-                     "--allow-characterization"])
+        args.extend(["--port", plan["endpoint"]["port"], "--usb-serial", plan["endpoint"]["serial"]])
     else:
         args.extend(["--hat", HAT, "--h5-id", "1", "--h5-uid", plan["targets"]["h5"]["uid"]])
     # The CLI bounds each operation and restores the route in finally. Do not kill it mid-restore.
@@ -186,7 +185,8 @@ def program(a, tmp, plan, result):
         result["swd"] = {}
         for role, target in targets.items():
             identity = plan["targets"][role]
-            swd.install(role, target, identity, image(role, "bootloader"), image(role, "app"), progress)
+            swd.install(role, target, identity, image(role, "bootloader"), image(role, "app"),
+                        plan["devices"][role]["firmware"]["fw"], progress)
             result["swd"][role] = {"blankVerifiedBytes": identity["flash_kib"] * 1024, "loaderVerified": True}
 
     app_role = "imu" if a.kind == "imu" else "c5"

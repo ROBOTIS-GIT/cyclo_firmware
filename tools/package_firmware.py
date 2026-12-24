@@ -13,9 +13,9 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-from check_images import APPLICATIONS, LOADER_IDS, check_matrix, image_path, imu_manifest, require
+from check_images import (
+    APPLICATIONS, LOADER_IDS, ROOT, check_matrix, firmware_version, image_path, imu_manifest, require,
+)
 
 # Hardware records are reviewed by the maintainer. Never infer them from host tests.
 CHECKS = {
@@ -28,6 +28,52 @@ CHECKS = {
 IMU_NON_PRODUCT = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 14)
 IMU_CHARACTERIZATION_ONLY = 1 << 0
 IMU_ATTITUDE_UNQUALIFIED = 1 << 1
+IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
+
+
+PRODUCT_NAMES = {"k1_hat_h5": "K1 HAT H5", "k1_hat_c5": "K1 HAT C5", "cyclo_imu_h5": "CYCLO IMU H5"}
+
+
+def release_notes(changelog, boards, tag=None, *, root=ROOT):
+    """Check the newest changelog entry against the verified application matrix."""
+    sections = re.split(r"^## (.+)$", changelog, flags=re.MULTILINE)
+    tags = sections[1::2]
+    require(tags and len(set(tags)) == len(tags), "Missing or duplicate release heading")
+    versions = []
+    for name in tags:
+        match = re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", name)
+        require(match, f"Invalid release heading: {name}")
+        versions.append(tuple(map(int, match.groups())))
+    require(versions == sorted(versions, reverse=True), "Put the newest release first")
+    require(tag is None or tag == tags[0], f"Expected release tag {tags[0]}")
+
+    entry = re.split(r"^### (.+)$", sections[2], flags=re.MULTILINE)
+    expected = {f"{name} (FW{firmware_version(key, root)})": key for key, name in PRODUCT_NAMES.items()}
+    require(not entry[0].strip() and sorted(entry[1::2]) == sorted(expected),
+            "Expected product headings: " + ", ".join(expected))
+    repo = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "ROBOTIS-GIT/cyclo_firmware")
+    docs = f"{repo}/blob/{tags[0]}/docs"
+    assets = f"{repo}/releases/download/{tags[0]}"
+    rows = ["| Product | Model | PCB | FW | Download |", "| --- | ---: | --- | ---: | --- |"]
+    changes = []
+    for heading, text in zip(entry[1::2], entry[2::2]):
+        require(text.strip(), f"Missing changes for {heading}")
+        product = expected[heading]
+        targets = sorted(b for b in boards if b.split("-")[0] == product)
+        if targets:
+            changes.append(f"### {PRODUCT_NAMES[product]}\n\n{text.strip()}")
+        for board in targets:
+            info = boards[board]
+            revision = board.split("-")[1].upper()
+            rows.append(f"| {PRODUCT_NAMES[product]} | {info['model']} | {revision} | {info['fw']} | "
+                        f"[BIN]({assets}/{info['file']}) |")
+    notes = [f"## {tags[0]}",
+             "Match the PCB revision printed on the board. These applications require bootloader v1.",
+             "\n".join(rows),
+             f"[Verify downloads]({docs}/releases.md#check-a-download) · "
+             f"[Install firmware]({docs}/flashing.md#update-only-the-app)",
+             "## Changes", *changes]
+    return tags[0], "\n\n".join(notes) + "\n"
 
 
 def encoded(value):
@@ -63,7 +109,7 @@ def validate_records(template, evidence):
                 f"{board}: supply a public test record ID")
 
 
-def bundle(commit, compiler, apps, notices, evidence=None):
+def bundle(commit, compiler, apps, notices, evidence=None, *, root=ROOT, tag=None):
     template = hardware_template(commit, apps)
     files = dict(notices)
     if evidence is None:
@@ -73,10 +119,12 @@ def bundle(commit, compiler, apps, notices, evidence=None):
         validate_records(template, evidence)
         records = evidence["boards"]
 
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     boards = {}
     for board, record in records.items():
         product, rev = board.split("-")
-        prefix, model, _, fw = APPLICATIONS[product]
+        prefix, model, _ = APPLICATIONS[product]
+        fw = firmware_version(product, root)
         name = f"{board}-app-fw{fw}-{commit[:12]}.bin"
         image = apps[board]
         info = {
@@ -89,17 +137,22 @@ def bundle(commit, compiler, apps, notices, evidence=None):
             require(meta["git_revision"] == commit[:12] and not meta["flags"] & IMU_NON_PRODUCT,
                     "IMU source revision or build flags do not match a clean product build")
             if evidence is not None:
-                require(not meta["flags"] & (IMU_CHARACTERIZATION_ONLY | IMU_ATTITUDE_UNQUALIFIED)
-                        and "DEFERRED" not in meta["sensor_to_body_qualification"]
-                        and "UNQUALIFIED" not in meta["qualification_marking"]
-                        and "CHARACTERIZATION_ONLY" not in meta["qualification_marking"],
-                        "IMU firmware still marks attitude or mounting as unqualified")
+                require(not meta["flags"] & (IMU_CHARACTERIZATION_ONLY | IMU_ATTITUDE_UNQUALIFIED |
+                                             IMU_DEPLOYABLE_CHARACTERIZATION)
+                        and meta["sensor_to_body_qualification"] == "PRODUCTION"
+                        and meta["qualification_marking"] == "PRODUCTION",
+                        "expected production IMU firmware")
             info["imu_manifest"] = meta
         files[name] = image
         boards[board] = info
 
+    version, notes = release_notes(changelog, boards, tag, root=root)
+    if evidence is not None:
+        files["RELEASE_NOTES.md"] = notes.encode()
+
     files["manifest.json"] = encoded({
         "schema": 1, "kind": "candidate" if evidence is None else "release",
+        **({"tag": version} if evidence is not None else {}),
         "commit": commit, "compiler": compiler, "role": "product-application",
         "verification": {"host_tests": "pass", "image_matrix": "pass",
                          "simulated_transfer": "pass"}, "boards": boards,
@@ -112,7 +165,7 @@ def bundle(commit, compiler, apps, notices, evidence=None):
 
 def provision_bundle(root, env, commit, compiler, apps, notices):
     """Use the exact binaries and linked ELFs from the matrix that just passed transfer-test."""
-    candidate = json.loads(bundle(commit, compiler, apps, notices)["manifest.json"])
+    candidate = json.loads(bundle(commit, compiler, apps, notices, root=root)["manifest.json"])
     files = dict(notices)
     boards = {}
     for board, info in candidate["boards"].items():
@@ -179,7 +232,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def build(commit, jobs, evidence, provisioning=False):
+def build(commit, jobs, evidence, provisioning=False, tag=None):
     # Only the pinned source and ordinary build tools enter the build. Ignore
     # caller Make overrides, local experiments and artifacts from earlier builds.
     env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()), "LC_ALL": "C",
@@ -204,17 +257,20 @@ def build(commit, jobs, evidence, provisioning=False):
         apps = check_matrix(root, make_env=env)
         if provisioning:
             return provision_bundle(root, env, commit, compiler, apps, notices)
-        return bundle(commit, compiler, apps, notices, evidence)
+        return bundle(commit, compiler, apps, notices, evidence, root=root, tag=tag)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("candidate", "release", "provision"))
+    parser.add_argument("--tag", help="require this release tag in CHANGELOG.md")
     parser.add_argument("--evidence", type=Path, help="completed hardware-checks.json for release")
     parser.add_argument("-j", type=int, default=8, help="parallel build jobs (default 8)")
     args = parser.parse_args()
     if (args.kind == "release") != bool(args.evidence) or args.j < 1:
         parser.error("use candidate, provision or release --evidence FILE with a positive job count")
+    if args.tag is not None and args.kind != "release":
+        parser.error("--tag requires release")
     commit = git("rev-parse", "--verify", "HEAD")
     if git("status", "--porcelain"):
         require(args.kind == "candidate", "Use a clean checkout for provisioning and releases")
@@ -225,7 +281,7 @@ def main():
         evidence = json.loads(args.evidence.read_text(encoding="utf-8"))
         require(isinstance(evidence, dict) and evidence.get("commit") == commit,
                 "Expected hardware records for this exact commit")
-    files = build(commit, args.j, evidence, args.kind == "provision")
+    files = build(commit, args.j, evidence, args.kind == "provision", args.tag)
     # Different sets of qualified boards can be released from the same commit.
     suffix = "-" + sha256(files["manifest.json"]).hexdigest()[:12] if evidence else ""
     path = ROOT / "out" / f"cyclo-firmware-{args.kind}-{commit[:12]}{suffix}.zip"

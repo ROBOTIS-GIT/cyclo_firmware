@@ -1,5 +1,7 @@
 name: Firmware
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -10,35 +12,17 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: ./.github/actions/build-firmware
         with:
-          node-version: 22
-      - name: Install Arm GNU Toolchain
-        run: |
-          cd "$RUNNER_TEMP"
-          name=arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi
-          curl -fsSL --retry 3 -o arm.tar.xz "https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/14.3.rel1/$name.tar.xz"
-          echo '8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd  arm.tar.xz' | sha256sum --check
-          tar -xf arm.tar.xz
-          echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
-      - run: python3 tools/collect_notices.py
-      - run: npm --prefix tools/sdk ci
-      - run: make -j4 check
-      - run: make -j4 profiles
-      - run: make -j4 transfer-test
-      - run: make -C libs/imu_vqf cordic-integration-test fast-m33-test
-      - run: make -C products/cyclo_imu_h5/app/test test-dxl-imu-negative-controls
+          mode: candidate
+      - name: Upload candidate ZIP
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: out/cyclo-firmware-candidate-*.zip
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
   vqf-reference:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          repository: dlaidig/vqf
-          ref: 86ba56bdd3158b9b05f9f9fe5596866ba326438c
-          path: .reference/vqf
-          persist-credentials: false
-      - run: make -C libs/imu_vqf official-m33 VQF_REF_DIR="$GITHUB_WORKSPACE/.reference/vqf"
+    uses: ./.github/workflows/vqf-reference.yml

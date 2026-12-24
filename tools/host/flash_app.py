@@ -44,7 +44,7 @@ def main(product):
         p.add_argument("--baud", help="application baud in bps")
         p.add_argument("--rate", help="loader transfer rate index (default 2)")
     if imu:
-        p.add_argument("--allow-characterization", action="store_true", help="accept bench-only IMU image")
+        p.add_argument("--allow-characterization", action="store_true", help="accept an IMU profile, experiment or older characterization build")
     image = p.add_mutually_exclusive_group()
     image.add_argument("--app", "--bin", type=Path, help="use this binary instead of a local build")
     image.add_argument("--no-build", action="store_true", help="reuse the selected local build")

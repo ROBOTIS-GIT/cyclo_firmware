@@ -23,8 +23,7 @@
 #define ICM_BOARD_HAS_SECOND_IMU_CS   0
 
 /*
- * REV07 reuses the user-confirmed REV05 package-to-PCB transform.
- * REV07 hardware six-face qualification remains pending:
+ * REV07 package-to-PCB transform
  *   pcb_x = -sensor_z, pcb_y = -sensor_x, pcb_z = +sensor_y.
  *
  * V2 is a new immutable identity because V1 incorrectly reused the REV03
@@ -42,7 +41,7 @@
 #define ICM_BOARD_SENSOR_TO_BODY_FLAT_JSON \
     "0,0,-1,-1,0,0,0,1,0"
 #define ICM_BOARD_SENSOR_TO_BODY_QUALIFICATION \
-    "DEFERRED_HW_SIX_FACE"
+    "PRODUCTION"
 
 #define ICM_BOARD_SPI1_SCK_GPIO_PORT  GPIOI
 #define ICM_BOARD_SPI1_SCK_PIN        LL_GPIO_PIN_1

@@ -99,14 +99,32 @@ const apps = await Promise.all(paths.map(async path => {
   const boot = boardId.startsWith("k1_hat_h5_") ? "k1_hat_h5" :
     boardId.startsWith("k1_hat_c5_") ? "k1_hat_c5" : "k1_imu_rev07";
   const [board] = Object.entries(boards).find(([, def]) => def.app === boardId);
-  const policy = {board, sha256: await sha256(image), allowCharacterization: true};
-  await planApp(image, policy);
+  const policy = {board, sha256: await sha256(image)};
+  const plan = await planApp(image, policy);
   await assert.rejects(planApp(image, {...policy, sha256: "0".repeat(64)}), /SHA-256/);
   const bad = Buffer.from(image);
   bad.writeUInt32LE(0, 4);
   await assert.rejects(planApp(bad, {...policy, sha256: await sha256(bad)}), /vector/);
-  if (boot === "k1_imu_rev07")
-    await assert.rejects(planApp(image, {...policy, allowCharacterization: false}), /unqualified/);
+  if (boot === "k1_imu_rev07") {
+    assert.equal(plan.imu.sensorToBodyQualification, "PRODUCTION");
+    const base = plan.imu.offset;
+    for (const role of ["PROFILE", "EXPERIMENT"]) {
+      const instrumented = Buffer.from(image);
+      instrumented.writeUInt16LE(plan.imu.flags | (1 << 6), base + 12);
+      instrumented.fill(0, base + 168, base + 224);
+      instrumented.write(role, base + 168);
+      const bench = {...policy, sha256: await sha256(instrumented)};
+      await assert.rejects(planApp(instrumented, bench), /allow-characterization/);
+      await planApp(instrumented, {...bench, allowCharacterization: true});
+    }
+    const legacy = Buffer.from(image);
+    legacy.writeUInt16LE(plan.imu.flags | 0x43, base + 12);
+    legacy.fill(0, base + 144, base + 168);
+    legacy.write("DEFERRED_HW_SIX_FACE", base + 144);
+    const old = {...policy, sha256: await sha256(legacy)};
+    await assert.rejects(planApp(legacy, old), /unqualified/);
+    await planApp(legacy, {...old, allowCharacterization: true});
+  }
   return {path, image, boardId, boot, policy};
 }));
 assert.equal(new Set(apps.map(app => app.boardId)).size, paths.length);

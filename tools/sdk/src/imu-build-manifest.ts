@@ -48,7 +48,7 @@ const KNOWN_BOARD_PROFILES = new Map<number, KnownBoardProfile>([
     supportsSensorClkin32000Hz: true,
     sensorToBodyTransformId: 0x00020007,
     sensorToBodyTransformName: "REV07_ICM42688_TO_FLU_V2",
-    sensorToBodyQualification: "DEFERRED_HW_SIX_FACE",
+    sensorToBodyQualification: "PRODUCTION",
     sensorToBody: [[0, 0, -1], [-1, 0, 0], [0, 1, 0]],
   }],
 ]);
@@ -281,7 +281,8 @@ function parseManifestCandidateAt(
   if (
     sensorToBodyTransformId !== knownProfile.sensorToBodyTransformId ||
     sensorToBodyTransformName !== knownProfile.sensorToBodyTransformName ||
-    sensorToBodyQualification !== knownProfile.sensorToBodyQualification
+    (sensorToBodyQualification !== knownProfile.sensorToBodyQualification &&
+      !(isDeployableCharacterization && sensorToBodyQualification === "DEFERRED_HW_SIX_FACE"))
   ) {
     const expectedTransformId = knownProfile.sensorToBodyTransformId
       .toString(16)

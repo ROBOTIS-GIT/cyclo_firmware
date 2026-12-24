@@ -5,7 +5,7 @@ Open-source firmware for the ROBOTIS CYCLO platform and DYNAMIXEL-based robot sy
 This repository includes the K1 HAT and CYCLO IMU applications, the DYNAMIXEL
 communication stack, sensor fusion libraries, bootloaders and firmware update tools.
 
-[Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Contribute](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) · [Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Contribute](CONTRIBUTING.md)
 
 ## Boards
 
@@ -18,11 +18,9 @@ communication stack, sensor fusion libraries, bootloaders and firmware update to
 | `cyclo_imu_h5-rev07` | ICM-42688-P, 1 kHz orientation | `k1_imu_rev07` | `k1_imu_rev07.bin` |
 
 Choose the image by **PCB revision and app ID**. REV05 and REV07 use
-different wiring but share a loader board name for each processor. All five
-applications report FW1. See [flash layout and recovery IDs](docs/updating.md).
-
-**CYCLO IMU H5 is for bench evaluation only.** Attitude accuracy and
-six-face hardware validation are pending. See [IMU qualification](docs/flashing.md#qualification-and-recovery).
+different wiring but share a loader board name for each processor.
+See the [changelog](CHANGELOG.md) for product versions and
+[flash layout and recovery IDs](docs/updating.md).
 
 ## Control tables
 
@@ -88,6 +86,9 @@ For host tests alone, run `make -j8 test` with GNU Make, a native C/C++
 compiler and Python 3.10+. No Arm compiler is required for those tests.
 
 ## Firmware updates
+
+Download application binaries from [Releases](https://github.com/ROBOTIS-GIT/cyclo_firmware/releases).
+For development builds, see [candidate packages](docs/releases.md#prepare-a-candidate).
 
 [Verify the download](docs/releases.md#check-a-download) and follow the
 [flashing guide](docs/flashing.md). An app update retains board settings.

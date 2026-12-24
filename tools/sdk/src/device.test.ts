@@ -8,6 +8,7 @@ import { createServer } from "node:net";
 import { DynamixelClient, PacketSession, WebSerialTransport, WebSocketTransport, buildPacket,
   parsePacket, Instruction, decodeField, encodeField, readStatus, models } from "./browser.js";
 import { NodeNetworkTransport } from "./node-network-transport.js";
+import { identify } from "./device.js";
 import { matchPort } from "./ports.js";
 import { parseCli } from "./cli-options.js";
 import { readRoute, withHatRoute, RestoreError } from "./hat-route.js";
@@ -15,6 +16,25 @@ import { readRoute, withHatRoute, RestoreError } from "./hat-route.js";
 const fixture = Uint8Array.from([0xff,0xff,0xfd,0x00,0x01,0x03,0x00,0x01,0x19,0x4e]);
 const reply = buildPacket(1, Instruction.Status, Uint8Array.of(0, 210, 0, 1));
 const ping = {id: 1, modelNumber: 210, firmwareVersion: 1};
+
+test("only loader entry accepts compatible earlier application versions", async t => {
+  const model = models.k1_hat_h5;
+  const saved = {...model};
+  t.after(() => { Object.assign(model, saved); });
+  Object.assign(model, {minFw: 2, fw: 4});
+  const device = (fw: number, ctFw = fw, modelNumber = 210) => ({
+    getId: () => 1,
+    ping: async () => ({...ping, modelNumber, firmwareVersion: fw}),
+    read: async () => Uint8Array.of(modelNumber, 0, 0, 0, 0, 0, ctFw, 1, 8, 0),
+  } as unknown as DynamixelClient);
+  const entry = (d: DynamixelClient) => identify(d, "k1_hat_h5", 1000, "entry");
+  for (const fw of [2, 3, 4]) await entry(device(fw));
+  for (const fw of [0, 1, 5]) await assert.rejects(entry(device(fw)), /firmware version/);
+  await assert.rejects(entry(device(3, 3, 213)), /device model/);
+  await assert.rejects(entry(device(3, 4)), /readback/);
+  await assert.rejects(identify(device(3), "k1_hat_h5"), /firmware version/);
+  await identify(device(4), "k1_hat_h5");
+});
 
 test("browser entry point has no bare, node or native dependencies", async () => {
   const seen = new Set<string>();

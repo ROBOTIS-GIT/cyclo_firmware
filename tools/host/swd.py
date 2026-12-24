@@ -92,7 +92,7 @@ def verify_bytes(target, addr, expected):
     require(read(target, addr, len(expected)) == expected, f"SWD byte comparison failed at {addr:#x}")
 
 
-def install(role, target, expected, loader, app, progress):
+def install(role, target, expected, loader, app, fw, progress):
     """One destructive attempt. Verify all erased bytes before the first program operation."""
     require(inspect_target(role, target) == expected, f"{role}: target changed before erase")
     target.reset_and_halt()
@@ -100,7 +100,7 @@ def install(role, target, expected, loader, app, progress):
     flash = target.memory_map.get_region_for_address(BOOT).flash
     data = [(BOOT, loader)]
     if role == "h5":
-        data.extend([(APP, app), (H5_EEPROM, h5_metadata(app))])
+        data.extend([(APP, app), (H5_EEPROM, h5_metadata(app, fw))])
     try:
         progress("erase", role)
         flash.init(flash.Operation.ERASE)

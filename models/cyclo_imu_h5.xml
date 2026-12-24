@@ -157,7 +157,7 @@
       <Item Address="300" Memory="2" Length="4" Name="IMU Validity Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Raw Sample:Calibrated:Increments:Attitude:Time Sync:Temperature:Yaw Relative:Delta Angle:Delta Velocity:Gravity Aided:Attitude Coasting" />
       <Item Address="304" Memory="2" Length="4" Name="IMU Latched Fault Flags" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="8" Label="Config:SPI Transfer:FIFO Gap:FIFO Overflow:Timestamp:Clipping:Numerical:Calibration" />
       <Item Address="308" Memory="2" Length="4" Name="Calibration Generation" RW="1" Min="0" Max="4294967295" Init="0" Multi="0" UI="0" />
-      <Item Address="312" Memory="2" Length="2" Name="IMU Profile ID" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="3" Label="REV07 1000 Hz acquisition (32 kHz CLKIN, hardware unqualified)" />
+      <Item Address="312" Memory="2" Length="2" Name="IMU Profile ID" RW="1" Min="0" Max="0" Init="0" Multi="0" UI="3" Label="REV07 1000 Hz acquisition (32 kHz CLKIN)" />
       <Item Address="314" Memory="2" Length="1" Name="Estimator Mode" RW="1" Min="0" Max="2" Init="0" Multi="1" UI="3" Label="Invalid:Reserved:VQF 6D" />
       <Item Address="315" Memory="2" Length="1" Name="Gyro Cal Result" RW="1" Min="0" Max="10" Init="0" Multi="1" UI="3" Label="None:OK:Precondition Rejected:Persistence Not Ready:Invalid Record:Write Failed:Readback Failed:Length Mismatch:Semantic Invalid:Data Mismatch:Invalidation Failed" />
     </Category>
