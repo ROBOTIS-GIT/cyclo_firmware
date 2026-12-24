@@ -209,6 +209,16 @@ Disconnect the cable after the last command finishes.
 This keeps the installed bootloader. It does not update the ELRS transmitter
 or receiver.
 
+### Remove old backups
+
+The script never deletes the `K1-backup-*` folders. A firmware update adds
+about 0.5 MB. Keep the newest folder until the transmitter works with the new
+files. If you used `--replace-settings`, first copy the folder to your
+computer: it can hold the only copy of your model and motion list.
+
+To delete an old backup, mount the card again (steps 1 to 4) and remove that
+folder by its full name. Then eject the card (step 7).
+
 ### Common errors
 
 | Message | What to do |
