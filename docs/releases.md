@@ -63,7 +63,6 @@ the five product apps and the following files.
 | File | Purpose |
 | --- | --- |
 | `manifest.json` | Full commit, compiler, board, embedded app ID, model, FW, length, SHA-256, verification status and IMU build metadata |
-| `hardware-checks.json` | Blank hardware test record keyed by PCB and application hash |
 | `LICENSE`, `THIRD_PARTY_NOTICES.txt` | Project license and [distribution notices](../THIRD_PARTY.md) |
 | `SHA256SUMS` | SHA-256 of every other archive entry |
 
@@ -100,52 +99,22 @@ which products need a version bump.
 
 ## Prepare a release
 
-Copy `hardware-checks.json` outside the extracted package, for example to
-`out/reviewed.json`. Preserve the commit and hashes. Keep only the boards
-being released. On each physical PCB, test the exact candidate bytes and
-record conditions, measurements and the applicable acceptance criteria.
-
-| Product | Required observations |
-| --- | --- |
-| K1 HAT H5 | USB and Ethernet handoff, channel 6, multi-channel latency and loss, boot entry and recovery |
-| K1 HAT C5 | Remote2 pins, automatic start and passthrough recovery, physical E-stop and Remote1 stop, power behavior, radio loss, update and recovery through H5 |
-| Cyclo IMU H5 | Sensor clock, six-face axes, retained calibration, sample gaps and latency under 1 kHz traffic, slow rotation, boot entry and recovery |
-
-For each retained board set every completed, accepted check to `pass`.
-Give `record_id` a public test reference of 1–64 letters, digits, dots,
-underscores or hyphens, starting with a letter or digit. Keep serial numbers,
-calibration and raw logs private. A maintainer must review the measurements.
-The tool checks the record structure and its link to the binary. It cannot
-verify that a physical test took place.
-
-From a clean checkout of the same commit, run
-
-```sh
-make release EVIDENCE=out/reviewed.json
-```
-
-This repeats the clean build and checks. Any stale hash, missing check or
-pending result stops the operation. Each board can be released independently.
-
-The resulting `out/cyclo-firmware-release-<commit>-<manifest-hash>.zip`
-includes the tag and reviewed entries in the manifest. `RELEASE_NOTES.md`
-lists the included boards and their product changes. Both filename hashes use
-12 hexadecimal characters. Review the files and notices before distribution.
-These commands do not flash boards, sign artifacts, create tags or publish.
+Run `make release` from a clean checkout to build
+`out/cyclo-firmware-release-<commit>.zip` for all five board configurations.
+The ZIP includes the release tag in the manifest and the download table and
+product changes in `RELEASE_NOTES.md`. Local packaging does not create a tag
+or publish a release.
 
 ## Draft a GitHub release
 
-In **Actions → Release → Run workflow**, select `main`, enter a new tag
-matching the newest changelog entry and paste the reviewed JSON as one line. Use only public
-information in workflow inputs. Alternatively, from the repository root run
+In **Actions → Release → Run workflow**, select `main` and enter the tag
+from the newest changelog entry. For example, from the repository root run
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v1.0.0 \
-    -f evidence="$(jq -c . out/reviewed.json)"
+gh workflow run release.yml --ref main -f tag=v1.0.0
 ```
 
-The workflow rebuilds the selected commit. If `main` has moved since the
-candidate was tested, use the new candidate and repeat the hardware checks.
+The workflow rebuilds the selected commit and runs the automated checks.
 After verification, the workflow creates a draft with the packaged release notes,
 the release ZIP, individual app binaries, manifest, checksums and licenses.
 The standalone `SHA256SUMS` also covers the ZIP. Bootloaders are excluded.

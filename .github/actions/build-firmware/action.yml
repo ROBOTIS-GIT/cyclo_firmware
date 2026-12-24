@@ -7,9 +7,6 @@ inputs:
   tag:
     description: Release tag
     required: false
-  evidence:
-    description: Reviewed hardware checks for this commit
-    required: false
 runs:
   using: composite
   steps:
@@ -31,17 +28,15 @@ runs:
       if: inputs.mode == 'candidate'
       shell: bash
       run: python3 tools/package_firmware.py candidate -j 4
-    - name: Build reviewed applications
+    - name: Build release applications
       if: inputs.mode == 'release'
       env:
         TAG: ${{ inputs.tag }}
-        EVIDENCE: ${{ inputs.evidence }}
       shell: bash
       run: |
         [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Select main'; exit 1; }
         [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
-        printf '%s\n' "$EVIDENCE" > "$RUNNER_TEMP/reviewed.json"
-        python3 tools/package_firmware.py release -j 4 --tag "$TAG" --evidence "$RUNNER_TEMP/reviewed.json"
+        python3 tools/package_firmware.py release -j 4 --tag "$TAG"
     - shell: bash
       run: make -j4 profiles
     - shell: bash

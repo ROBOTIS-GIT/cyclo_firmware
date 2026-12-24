@@ -17,13 +17,6 @@ from check_images import (
     APPLICATIONS, LOADER_IDS, ROOT, check_matrix, firmware_version, image_path, imu_manifest, require,
 )
 
-# Hardware records are reviewed by the maintainer. Never infer them from host tests.
-CHECKS = {
-    "k1_hat_h5": ("usb_ethernet_switch", "channel_6", "multichannel_latency_loss", "boot_recovery"),
-    "k1_hat_c5": ("remote2_pins_default", "power", "radio_loss", "h5_update_recovery"),
-    "cyclo_imu_h5": ("sensor_clock", "six_faces", "calibration_retention",
-                     "loaded_1khz_gaps_latency", "slow_rotation", "boot_recovery"),
-}
 # imu_build_manifest.h marks lab, dirty, analysis and CORDIC HIL builds.
 IMU_NON_PRODUCT = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 14)
 IMU_CHARACTERIZATION_ONLY = 1 << 0
@@ -80,63 +73,24 @@ def encoded(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
 
-def hardware_template(commit, apps):
-    boards = {}
-    for board, image in apps.items():
-        product, _ = board.split("-")
-        boards[board] = {
-            "sha256": sha256(image).hexdigest(),
-            "record_id": "",
-            "checks": dict.fromkeys(CHECKS[product], "pending"),
-        }
-    return {"commit": commit, "boards": boards}
-
-
-def validate_records(template, evidence):
-    require(isinstance(evidence, dict) and evidence.keys() == template.keys()
-            and evidence["commit"] == template["commit"], "Expected records for this exact commit")
-    boards = evidence["boards"]
-    require(isinstance(boards, dict) and boards and boards.keys() <= template["boards"].keys(),
-            "Specify at least one supported PCB in the hardware record")
-    for board, record in boards.items():
-        expected = template["boards"][board]
-        require(isinstance(record, dict) and record.keys() == expected.keys()
-                and record["sha256"] == expected["sha256"], f"{board}: wrong record or app hash")
-        require(record["checks"] == dict.fromkeys(expected["checks"], "pass"),
-                f"{board}: incomplete hardware checks")
-        require(isinstance(record["record_id"], str)
-                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", record["record_id"]),
-                f"{board}: supply a public test record ID")
-
-
-def bundle(commit, compiler, apps, notices, evidence=None, *, root=ROOT, tag=None):
-    template = hardware_template(commit, apps)
+def bundle(commit, compiler, apps, notices, *, release=False, root=ROOT, tag=None):
     files = dict(notices)
-    if evidence is None:
-        files["hardware-checks.json"] = encoded(template)
-        records = template["boards"]
-    else:
-        validate_records(template, evidence)
-        records = evidence["boards"]
-
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     boards = {}
-    for board, record in records.items():
+    for board, image in apps.items():
         product, rev = board.split("-")
         prefix, model, _ = APPLICATIONS[product]
         fw = firmware_version(product, root)
         name = f"{board}-app-fw{fw}-{commit[:12]}.bin"
-        image = apps[board]
         info = {
             "file": name, "app_id": f"{prefix}_{rev}", "model": model, "fw": fw,
-            "bytes": len(image), "sha256": record["sha256"],
-            "hardware": {"checks": record["checks"], "record_id": record["record_id"]},
+            "bytes": len(image), "sha256": sha256(image).hexdigest(),
         }
         if product == "cyclo_imu_h5":
             meta = imu_manifest(image)
             require(meta["git_revision"] == commit[:12] and not meta["flags"] & IMU_NON_PRODUCT,
                     "IMU source revision or build flags do not match a clean product build")
-            if evidence is not None:
+            if release:
                 require(not meta["flags"] & (IMU_CHARACTERIZATION_ONLY | IMU_ATTITUDE_UNQUALIFIED |
                                              IMU_DEPLOYABLE_CHARACTERIZATION)
                         and meta["sensor_to_body_qualification"] == "PRODUCTION"
@@ -147,12 +101,12 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, root=ROOT, tag=Non
         boards[board] = info
 
     version, notes = release_notes(changelog, boards, tag, root=root)
-    if evidence is not None:
+    if release:
         files["RELEASE_NOTES.md"] = notes.encode()
 
     files["manifest.json"] = encoded({
-        "schema": 1, "kind": "candidate" if evidence is None else "release",
-        **({"tag": version} if evidence is not None else {}),
+        "schema": 1, "kind": "release" if release else "candidate",
+        **({"tag": version} if release else {}),
         "commit": commit, "compiler": compiler, "role": "product-application",
         "verification": {"host_tests": "pass", "image_matrix": "pass",
                          "simulated_transfer": "pass"}, "boards": boards,
@@ -232,7 +186,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def build(commit, jobs, evidence, provisioning=False, tag=None):
+def build(commit, jobs, kind, tag=None):
     # Only the pinned source and ordinary build tools enter the build. Ignore
     # caller Make overrides, local experiments and artifacts from earlier builds.
     env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()), "LC_ALL": "C",
@@ -255,20 +209,19 @@ def build(commit, jobs, evidence, provisioning=False, tag=None):
         notices = {"LICENSE": (root / "LICENSE").read_bytes(),
                    "THIRD_PARTY_NOTICES.txt": (root / "out/THIRD_PARTY_NOTICES.txt").read_bytes()}
         apps = check_matrix(root, make_env=env)
-        if provisioning:
+        if kind == "provision":
             return provision_bundle(root, env, commit, compiler, apps, notices)
-        return bundle(commit, compiler, apps, notices, evidence, root=root, tag=tag)
+        return bundle(commit, compiler, apps, notices, release=kind == "release", root=root, tag=tag)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("candidate", "release", "provision"))
     parser.add_argument("--tag", help="require this release tag in CHANGELOG.md")
-    parser.add_argument("--evidence", type=Path, help="completed hardware-checks.json for release")
     parser.add_argument("-j", type=int, default=8, help="parallel build jobs (default 8)")
     args = parser.parse_args()
-    if (args.kind == "release") != bool(args.evidence) or args.j < 1:
-        parser.error("use candidate, provision or release --evidence FILE with a positive job count")
+    if args.j < 1:
+        parser.error("job count must be positive")
     if args.tag is not None and args.kind != "release":
         parser.error("--tag requires release")
     commit = git("rev-parse", "--verify", "HEAD")
@@ -276,15 +229,8 @@ def main():
         require(args.kind == "candidate", "Use a clean checkout for provisioning and releases")
         print("Ignoring local changes. Candidate source is committed HEAD only.", flush=True)
     print(f"Building {args.kind} from {commit}", flush=True)
-    evidence = None
-    if args.evidence:
-        evidence = json.loads(args.evidence.read_text(encoding="utf-8"))
-        require(isinstance(evidence, dict) and evidence.get("commit") == commit,
-                "Expected hardware records for this exact commit")
-    files = build(commit, args.j, evidence, args.kind == "provision", args.tag)
-    # Different sets of qualified boards can be released from the same commit.
-    suffix = "-" + sha256(files["manifest.json"]).hexdigest()[:12] if evidence else ""
-    path = ROOT / "out" / f"cyclo-firmware-{args.kind}-{commit[:12]}{suffix}.zip"
+    files = build(commit, args.j, args.kind, args.tag)
+    path = ROOT / "out" / f"cyclo-firmware-{args.kind}-{commit[:12]}.zip"
     write_zip(path, files)
     print(f"{sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}")
 

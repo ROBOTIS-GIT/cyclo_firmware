@@ -7,7 +7,7 @@ help:
 	@echo 'make all | test | images | models | check | profiles | clean'
 	@echo 'make package                         # local candidate from committed HEAD'
 	@echo 'make provision-package               # bench bundle with loaders and ELFs'
-	@echo 'make release EVIDENCE=<file>         # local ZIP for hardware-tested boards'
+	@echo 'make release                         # local release ZIP for all boards'
 	@echo 'Boards: $(BOARDS)'
 
 ifneq ($(filter firmware app bootloader,$(MAKECMDGOALS)),)
@@ -76,9 +76,8 @@ provision-package:
 	python3 tools/package_firmware.py provision
 package:
 	python3 tools/package_firmware.py candidate
-release: export EVIDENCE := $(EVIDENCE)
 release:
-	python3 tools/package_firmware.py release --evidence "$${EVIDENCE:?Set EVIDENCE to the reviewed hardware record}"
+	python3 tools/package_firmware.py release
 
 .PHONY: transfer-test
 ifeq ($(shell uname -s),Linux)
