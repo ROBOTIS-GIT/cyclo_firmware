@@ -70,6 +70,24 @@ Verify those terms when redistributing generated sources.
 - The optional Node SDK installs its [locked dependencies](tools/sdk/package-lock.json)
   separately. They run on the host and are outside the firmware images.
 
+## Optional external modules
+
+The Git submodules in `external/` are separate repositories with their own
+licenses. The HAT and IMU firmware images do not contain them.
+[Source pins](docs/radio-sources.md#source-pins) lists the exact commits.
+
+| Module | License |
+| --- | --- |
+| [edgetx-k1-custom](https://github.com/ROBOTIS-GIT/edgetx) | GPL-2.0-only |
+| [radiomaster_sdcard](https://github.com/ROBOTIS-GIT/radiomaster_sdcard) | Apache-2.0. The firmware image in `sdcard/FIRMWARE` is GPL-2.0-only. |
+| [ExpressLRS](https://github.com/ROBOTIS-GIT/ExpressLRS) | GPL-3.0 |
+| [Targets](https://github.com/ROBOTIS-GIT/Targets) | GPL-3.0 |
+
+If you distribute a transmitter firmware from
+[build_radiomaster.sh](scripts/robots/k1/build_radiomaster.sh), follow
+GPL-2.0 and provide the source code of that exact build. Keep the notices in
+the `NOTICE.md` of EdgeTX with it.
+
 ## Firmware distribution
 
 Run `python3 tools/collect_notices.py` with the build's Arm GNU Toolchain

@@ -9,3 +9,6 @@
 	path = external/Targets
 	url = https://github.com/ROBOTIS-GIT/Targets.git
 	branch = feature-ai-sapiens-rx
+[submodule "external/radiomaster_sdcard"]
+	path = external/radiomaster_sdcard
+	url = https://github.com/ROBOTIS-GIT/radiomaster_sdcard.git

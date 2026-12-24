@@ -4,8 +4,9 @@ Open-source firmware for the ROBOTIS CYCLO platform and DYNAMIXEL-based robot sy
 
 This repository includes the K1 HAT and CYCLO IMU applications, the DYNAMIXEL
 communication stack, sensor fusion libraries, bootloaders and firmware update tools.
+It also has the tools to set up the RadioMaster Pocket transmitter of the K1.
 
-[Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Contribute](CONTRIBUTING.md)
+[Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Set up the K1 transmitter](#k1-transmitter) · [Contribute](CONTRIBUTING.md)
 
 ## Boards
 
@@ -98,11 +99,37 @@ Keep the HAT on an isolated network with trusted hosts. The UART bridge
 and management service (port 5008) do not authenticate senders. Hosts on
 the network can send actuator commands or request a reboot.
 
+## K1 transmitter
+
+The K1 uses a RadioMaster Pocket with a custom EdgeTX 2.12.6 firmware and an SD
+card package. You need Linux, Docker and the serial of your transmitter, for
+example `SNPR50A0000`.
+
+1. Download the sources and build the firmware for your transmitter:
+
+   ```sh
+   git submodule update --init --recursive --depth 1 -- \
+       external/edgetx-k1-custom external/radiomaster_sdcard
+   scripts/robots/k1/build_radiomaster.sh SNPR50A0000
+   ```
+
+2. Connect the transmitter as **USB Storage (SD)** and
+   [mount its SD card](docs/radio-sources.md#1-connect-the-transmitter).
+3. Run the copy command that the build script printed. It copies the firmware
+   file, scripts and voices, and keeps your model and motion list. A stock
+   transmitter needs [two more options](docs/radio-sources.md#6-copy-the-files).
+4. Eject the card and select
+   [**Write Firmware**](docs/radio-sources.md#8-install-the-firmware) on the
+   transmitter. Copying the files does not install the firmware.
+
+The [transmitter guide](docs/radio-sources.md#set-up-a-radiomaster-pocket)
+explains each step, the options and the common errors.
+
 ## Development
 
 - [Source layout and board differences](docs/architecture.md)
 - [Build and verify packages](docs/releases.md)
-- [Optional K1 radio sources](docs/radio-sources.md)
+- [K1 transmitter guide and radio sources](docs/radio-sources.md)
 - [Contributing and verification](CONTRIBUTING.md)
 - [Reporting security issues](SECURITY.md)
 - [Bootloader wire protocol](libs/bootloader/README.md)
@@ -117,3 +144,7 @@ bundled components. In particular, the K1 HAT H5 USB Device Library is
 restricted to use with ST microcontrollers or microprocessors under
 [ST SLA0044](products/k1_hat_h5/common/USB/LICENSE.stm32-mw-usb-device.md).
 Keep its [source notices](products/k1_hat_h5/common/USB/README.md) with it.
+
+The optional modules in `external/` keep
+[their own licenses](THIRD_PARTY.md#optional-external-modules). A transmitter
+firmware built from EdgeTX is licensed under GPL-2.0, not Apache-2.0.
