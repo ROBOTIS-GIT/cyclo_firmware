@@ -25,20 +25,14 @@ class PackageTest(unittest.TestCase):
         self.apps = {C5: b"one", "k1_hat_c5-rev07": b"two"}
         self.notices = {"LICENSE": b"license", "THIRD_PARTY_NOTICES.txt": b"notices"}
 
-    def files(self, evidence=None):
-        return package.bundle(COMMIT, "test compiler", self.apps, self.notices, evidence)
-
-    def completed(self, board):
-        record = package.hardware_template(COMMIT, self.apps)["boards"][board]
-        record.update(record_id="test-only", checks=dict.fromkeys(record["checks"], "pass"))
-        return {"commit": COMMIT, "boards": {board: record}}
+    def files(self, *, release=False):
+        return package.bundle(COMMIT, "test compiler", self.apps, self.notices, release=release)
 
     def test_candidate(self):
         files = self.files()
         manifest = json.loads(files["manifest.json"])
         self.assertEqual(manifest["kind"], "candidate")
-        self.assertEqual(json.loads(files["hardware-checks.json"]),
-                         package.hardware_template(COMMIT, self.apps))
+        self.assertNotIn("hardware-checks.json", files)
         for board, image in self.apps.items():
             info = verify(manifest, board, image)
             self.assertEqual(files[info["file"]], image)
@@ -62,20 +56,23 @@ class PackageTest(unittest.TestCase):
                 self.assertEqual(sums, [f"{sha256(archive.read(k)).hexdigest()}  {k}"
                                         for k in sorted(files) if k != "SHA256SUMS"])
 
-    def test_only_reviewed_boards(self):
-        files = self.files(self.completed(C5))
+    def test_release_includes_all_apps(self):
+        files = self.files(release=True)
         manifest = json.loads(files["manifest.json"])
-        info = verify(manifest, C5, self.apps[C5], require_release=True)
-        self.assertEqual(set(manifest["boards"]), {C5})
-        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json",
-                                      "RELEASE_NOTES.md", info["file"]})
+        self.assertEqual(set(manifest["boards"]), set(self.apps))
+        self.assertNotIn("hardware-checks.json", files)
+        for board, image in self.apps.items():
+            info = verify(manifest, board, image, require_release=True)
+            self.assertEqual(files[info["file"]], image)
+            self.assertNotIn("hardware", info)
+        info = manifest["boards"][C5]
         notes = files["RELEASE_NOTES.md"].decode()
         self.assertTrue(notes.startswith("## " + manifest["tag"] + "\n"))
         self.assertIn(f"| K1 HAT C5 | 213 | REV05 | {info['fw']} |", notes)
         self.assertIn(f"/releases/download/{manifest['tag']}/{info['file']})", notes)
         self.assertIn(f"/blob/{manifest['tag']}/docs/flashing.md#update-only-the-app", notes)
-        self.assertNotIn("REV07", notes)
-        self.assertNotIn("k1_hat_c5-rev07", notes)
+        self.assertIn("REV07", notes)
+        self.assertIn("k1_hat_c5-rev07", notes)
         self.assertNotIn("CYCLO IMU H5", notes)
 
     def test_product_versions_are_independent_of_release_tag(self):
@@ -125,20 +122,7 @@ class PackageTest(unittest.TestCase):
                 with self.subTest(value=value), self.assertRaises(SystemExit):
                     check_images.firmware_version("k1_hat_h5", root)
 
-    def test_bad_evidence(self):
-        for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):
-            with self.subTest(update=update), self.assertRaises(SystemExit):
-                self.files(self.completed(C5) | update)
-        for update in ({"record_id": ""}, {"record_id": "/tmp/log"}, {"checks": {}},
-                       {"sha256": sha256(b"two").hexdigest()}, {"private_data": "omit"}):
-            evidence = self.completed(C5)
-            evidence["boards"][C5].update(update)
-            with self.subTest(update=update), self.assertRaises(SystemExit):
-                self.files(evidence)
-        with self.assertRaises(SystemExit):
-            self.files(package.hardware_template(COMMIT, self.apps))
-
-    def test_imu_build_flags_and_qualification_are_independent_of_hardware_record(self):
+    def test_imu_release_requires_production_metadata(self):
         self.apps[IMU] = b"imu"
         meta = {"git_revision": COMMIT[:12], "flags": 3,
                 "sensor_to_body_qualification": "DEFERRED_HW_SIX_FACE",
@@ -147,13 +131,13 @@ class PackageTest(unittest.TestCase):
             candidate = json.loads(self.files()["manifest.json"])
             self.assertEqual(candidate["boards"][IMU]["imu_manifest"], meta)
             with self.assertRaises(SystemExit):
-                self.files(self.completed(IMU))
+                self.files(release=True)
             meta.update(flags=0, sensor_to_body_qualification="PRODUCTION", qualification_marking="PRODUCTION")
-            self.files(self.completed(IMU))
+            self.files(release=True)
             for bit in (0, 1, 6):
                 meta["flags"] = 1 << bit
                 with self.subTest(bit=bit), self.assertRaises(SystemExit):
-                    self.files(self.completed(IMU))
+                    self.files(release=True)
             for bit in (2, 3, 5, 14):
                 meta["flags"] = 1 << bit
                 with self.subTest(bit=bit), self.assertRaises(SystemExit):
