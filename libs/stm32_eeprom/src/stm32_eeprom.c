@@ -30,7 +30,14 @@ typedef struct {
 static stm32_eep_config_t s_cfg;
 static stm32_eep_area_t s_active;
 static uint32_t s_next_sequence;
-static uint8_t s_payload_buf[STM32_EEP_MAX_PAYLOAD_SIZE];
+/* Compaction scratch only. Offsets are relative to the active area. */
+typedef struct {
+    uint32_t id;
+    uint32_t offset;
+} compact_entry_t;
+
+#define COMPACT_BATCH_SIZE 64u
+static compact_entry_t s_batch[COMPACT_BATCH_SIZE];
 static stm32_eep_scan_diagnostics_t s_scan_diagnostics;
 
 #define DXL_SETTINGS_SLOT_MAGIC          0x31535844u
@@ -378,100 +385,114 @@ static bool put_record_to_area(const stm32_eep_area_t *area,
     return true;
 }
 
-static bool visit_latest_records(bool (*visitor)(const stm32_eep_found_record_t *record, void *ctx),
-                                 void *ctx)
+/* Keep the smallest remaining IDs in sorted order. Once an ID is displaced,
+ * it cannot re-enter this batch. The next scan includes its entire history. */
+static bool index_record(uint32_t id, uint32_t offset, uint32_t sequence, size_t *count)
 {
-    uintptr_t addr = s_active.base + area_record_start();
-    uintptr_t end = s_active.base + s_active.size;
-
-    while (addr + sizeof(stm32_eep_record_header_t) <= end) {
-        stm32_eep_record_header_t header;
-        uintptr_t payload_addr = addr + sizeof(header);
-        stm32_eep_found_record_t latest;
-
-        if (!read_record_header(addr, &header)) {
-            break;
-        }
-        if (!record_header_is_valid(&header)) {
-            addr += s_cfg.flash_program_unit;
-            continue;
-        }
-        if (addr + record_total_size(header.payload_len) > end) {
-            break;
-        }
-        if (record_flags_are_valid(&header) &&
-            record_payload_is_valid(payload_addr, &header) &&
-            find_latest(header.namespace_id, header.key_id, &latest) &&
-            latest.sequence == header.sequence) {
-            if (!visitor(&latest, ctx)) {
-                return false;
-            }
-        }
-
-        addr += record_total_size(header.payload_len);
+    size_t pos = 0;
+    while (pos < *count && s_batch[pos].id < id) {
+        ++pos;
     }
-
-    return true;
-}
-
-typedef struct {
-    stm32_eep_area_t area;
-    uintptr_t append_addr;
-    uint16_t skip_ns;
-    bool failed;
-} compact_ctx_t;
-
-static bool copy_latest_visitor(const stm32_eep_found_record_t *record, void *ctx)
-{
-    compact_ctx_t *compact = (compact_ctx_t *)ctx;
-    uintptr_t record_addr;
-    stm32_eep_record_header_t written_header;
-
-    if (compact->skip_ns != STM32_EEP_NS_ALL && record->ns == compact->skip_ns) {
+    if (pos < *count && s_batch[pos].id == id) {
+        stm32_eep_record_header_t previous;
+        memcpy(&previous, (const void *)(s_active.base + s_batch[pos].offset), sizeof(previous));
+        if (sequence >= previous.sequence) {
+            s_batch[pos].offset = offset;
+        }
         return true;
     }
 
-    if (record->len > sizeof(s_payload_buf)) {
-        compact->failed = true;
+    bool fits = *count < COMPACT_BATCH_SIZE;
+    if (fits) {
+        (*count)++;
+    }
+    if (pos < *count) {
+        for (size_t i = *count - 1u; i > pos; --i) {
+            s_batch[i] = s_batch[i - 1u];
+        }
+        s_batch[pos].id = id;
+        s_batch[pos].offset = offset;
+    }
+    return fits;
+}
+
+static bool copy_record(const stm32_eep_area_t *target, uintptr_t *append_addr,
+                        uintptr_t source)
+{
+    stm32_eep_record_header_t header;
+    stm32_eep_record_header_t written;
+    const void *payload = (const void *)(source + sizeof(header));
+    uintptr_t dest = *append_addr;
+
+    memcpy(&header, (const void *)source, sizeof(header));
+    if (header.flags & STM32_EEP_FLAG_DELETED) {
+        return true;
+    }
+    /* put_record_to_area stages the payload in RAM before programming. */
+    if (!put_record_to_area(target, append_addr, header.namespace_id, header.key_id,
+                            payload, header.payload_len, 0u, header.sequence)) {
         return false;
     }
 
-    memcpy(s_payload_buf, (const void *)record->payload_addr, record->len);
-    record_addr = compact->append_addr;
-    if (!put_record_to_area(&compact->area,
-                            &compact->append_addr,
-                            record->ns,
-                            record->key,
-                            s_payload_buf,
-                            record->len,
-                            0u,
-                            record->sequence)) {
-        compact->failed = true;
-        return false;
-    }
+    memcpy(&written, (const void *)dest, sizeof(written));
+    return memcmp(&written, &header, sizeof(header)) == 0 &&
+           record_header_is_valid(&written) &&
+           record_payload_is_valid(dest + sizeof(written), &written) &&
+           memcmp((const void *)(dest + sizeof(written)), payload, header.payload_len) == 0;
+}
 
-    memcpy(&written_header, (const void *)record_addr, sizeof(written_header));
-    if (!record_header_is_valid(&written_header) ||
-        !record_payload_is_valid(record_addr + sizeof(written_header), &written_header) ||
-        written_header.namespace_id != record->ns ||
-        written_header.key_id != record->key ||
-        written_header.payload_len != record->len ||
-        written_header.flags != 0u ||
-        written_header.sequence != record->sequence ||
-        memcmp((const void *)(record_addr + sizeof(written_header)),
-               s_payload_buf,
-               record->len) != 0) {
-        compact->failed = true;
-        return false;
-    }
+static bool copy_latest_records(const stm32_eep_area_t *target, uint16_t skip_ns)
+{
+    uintptr_t append_addr = target->base + area_record_start();
+    uintptr_t end = s_active.base + s_active.size;
+    uint32_t first_id = 0u;
+    bool more;
 
+    do {
+        uintptr_t addr = s_active.base + area_record_start();
+        size_t count = 0;
+        more = false;
+        while (addr + sizeof(stm32_eep_record_header_t) <= end) {
+            stm32_eep_record_header_t header;
+            if (!read_record_header(addr, &header)) {
+                break;
+            }
+            if (!record_header_is_valid(&header)) {
+                addr += s_cfg.flash_program_unit;
+                continue;
+            }
+            uint32_t size = record_total_size(header.payload_len);
+            if (size > end - addr) {
+                break;
+            }
+            uint32_t id = ((uint32_t)header.namespace_id << 16) | header.key_id;
+            if (id >= first_id &&
+                (skip_ns == STM32_EEP_NS_ALL || header.namespace_id != skip_ns) &&
+                record_flags_are_valid(&header) &&
+                record_payload_is_valid(addr + sizeof(header), &header)) {
+                uint32_t offset = (uint32_t)(addr - s_active.base);
+                if (!index_record(id, offset, header.sequence, &count)) {
+                    more = true;
+                }
+            }
+            addr += size;
+        }
+
+        for (size_t i = 0; i < count; ++i) {
+            if (!copy_record(target, &append_addr, s_active.base + s_batch[i].offset)) {
+                return false;
+            }
+        }
+        if (more) {
+            first_id = s_batch[count - 1u].id + 1u;
+        }
+    } while (more);
     return true;
 }
 
 static bool compact_to_other_area_skipping(uint16_t skip_ns)
 {
     stm32_eep_area_t target;
-    compact_ctx_t ctx;
     uint32_t next_generation = s_active.generation + 1u;
     bool old_area_erased;
 
@@ -489,11 +510,7 @@ static bool compact_to_other_area_skipping(uint16_t skip_ns)
         return false;
     }
 
-    ctx.area = target;
-    ctx.append_addr = target.base + area_record_start();
-    ctx.skip_ns = skip_ns;
-    ctx.failed = false;
-    if (!visit_latest_records(copy_latest_visitor, &ctx) || ctx.failed) {
+    if (!copy_latest_records(&target, skip_ns)) {
         return false;
     }
 
