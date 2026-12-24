@@ -7,15 +7,15 @@ reported by the individual products at control-table address 6.
 
 ### K1 HAT H5 (FW1)
 
-- Bridge Ethernet and USB traffic to six UART channels on REV05 and REV07.
+- Bridge Ethernet and USB traffic to six UART channels.
 - Support application updates over USB and Ethernet.
 
 ### K1 HAT C5 (FW1)
 
-- Manage actuator power, battery status and remote inputs on REV05 and REV07.
+- Manage actuator power, battery status and remote inputs.
 - Support application updates through the HAT H5.
 
 ### CYCLO IMU H5 (FW1)
 
-- Publish orientation, angular velocity and acceleration at 1 kHz on REV07.
+- Publish orientation, angular velocity and acceleration at 1 kHz.
 - Retain sensor calibration and mounting alignment during application updates.

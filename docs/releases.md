@@ -142,6 +142,7 @@ After verification, the workflow creates a draft with the packaged release notes
 the release ZIP, individual app binaries, manifest, checksums and licenses.
 The standalone `SHA256SUMS` also covers the ZIP. Bootloaders are excluded.
 
-Check the target commit, board list and notes in the draft before choosing
+The download table links to the individual binaries once the release is public.
+Check the target commit, board list and attached files before choosing
 **Publish release**. The tag identifies the distribution and does not
 change the firmware version reported by a device.

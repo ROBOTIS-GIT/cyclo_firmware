@@ -51,13 +51,28 @@ def release_notes(changelog, boards, tag=None):
     expected = {f"{name} (FW{APPLICATIONS[key][3]})": key for key, name in PRODUCT_NAMES.items()}
     require(not entry[0].strip() and sorted(entry[1::2]) == sorted(expected),
             "Expected product headings: " + ", ".join(expected))
-    notes = [f"## {tags[0]}"]
+    repo = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "ROBOTIS-GIT/cyclo_firmware")
+    docs = f"{repo}/blob/{tags[0]}/docs"
+    assets = f"{repo}/releases/download/{tags[0]}"
+    rows = ["| Product | Model | PCB | FW | Download |", "| --- | ---: | --- | ---: | --- |"]
+    changes = []
     for heading, text in zip(entry[1::2], entry[2::2]):
         require(text.strip(), f"Missing changes for {heading}")
-        targets = sorted(board for board in boards if board.split("-")[0] == expected[heading])
+        product = expected[heading]
+        targets = sorted(b for b in boards if b.split("-")[0] == product)
         if targets:
-            notes.append(f"### {heading}\n\n" + ", ".join(f"`{b}`" for b in targets) +
-                         "\n\n" + text.strip())
+            changes.append(f"### {PRODUCT_NAMES[product]}\n\n{text.strip()}")
+        for board in targets:
+            info = boards[board]
+            revision = board.split("-")[1].upper()
+            rows.append(f"| {PRODUCT_NAMES[product]} | {info['model']} | {revision} | {info['fw']} | "
+                        f"[BIN]({assets}/{info['file']}) |")
+    notes = [f"## {tags[0]}",
+             "Match the PCB revision printed on the board. These applications require bootloader v1.",
+             "\n".join(rows),
+             f"[Verify downloads]({docs}/releases.md#check-a-download) · "
+             f"[Install firmware]({docs}/flashing.md#update-only-the-app)",
+             "## Changes", *changes]
     return tags[0], "\n\n".join(notes) + "\n"
 
 
@@ -106,10 +121,6 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, ta
 
     if changelog is None:
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    version, notes = release_notes(changelog, records, tag)
-    if evidence is not None:
-        files["RELEASE_NOTES.md"] = notes.encode()
-
     boards = {}
     for board, record in records.items():
         product, rev = board.split("-")
@@ -134,6 +145,10 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, ta
             info["imu_manifest"] = meta
         files[name] = image
         boards[board] = info
+
+    version, notes = release_notes(changelog, boards, tag)
+    if evidence is not None:
+        files["RELEASE_NOTES.md"] = notes.encode()
 
     files["manifest.json"] = encoded({
         "schema": 1, "kind": "candidate" if evidence is None else "release",

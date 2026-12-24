@@ -70,7 +70,10 @@ class PackageTest(unittest.TestCase):
                                       "RELEASE_NOTES.md", info["file"]})
         notes = files["RELEASE_NOTES.md"].decode()
         self.assertTrue(notes.startswith("## " + manifest["tag"] + "\n"))
-        self.assertIn(C5, notes)
+        self.assertIn(f"| K1 HAT C5 | 213 | REV05 | {info['fw']} |", notes)
+        self.assertIn(f"/releases/download/{manifest['tag']}/{info['file']})", notes)
+        self.assertIn(f"/blob/{manifest['tag']}/docs/flashing.md#update-only-the-app", notes)
+        self.assertNotIn("REV07", notes)
         self.assertNotIn("k1_hat_c5-rev07", notes)
         self.assertNotIn("CYCLO IMU H5", notes)
 
@@ -87,18 +90,20 @@ class PackageTest(unittest.TestCase):
                 "k1_hat_h5": ("k1_hat_h5", 210, 384, 2),
                 "k1_hat_c5": ("k1_hat_c5", 213, 128, 1),
                 "cyclo_imu_h5": ("k1_imu", 6040, 384, 1)}):
-            tag, notes = package.release_notes(entry, ["k1_hat_h5-rev05", C5], "v1.2.0")
+            boards = {"k1_hat_h5-rev05": {"model": 210, "fw": 2, "file": "hub.bin"},
+                      C5: {"model": 213, "fw": 1, "file": "power.bin"}}
+            tag, notes = package.release_notes(entry, boards, "v1.2.0")
             self.assertEqual(tag, "v1.2.0")
-            self.assertIn("H5 (FW2)", notes)
-            self.assertIn("C5 (FW1)", notes)
+            self.assertIn("H5 | 210 | REV05 | 2 |", notes)
+            self.assertIn("C5 | 213 | REV05 | 1 |", notes)
             self.assertNotIn("IMU", notes)
             for bad in (entry.replace("FW2", "FW1"), entry + entry,
                         entry.replace("v1.2.0", "v1.02.0"), entry + "## v2.0.0\n",
                         entry.replace("- Updated bridge.", ""), entry.split("### CYCLO")[0]):
                 with self.subTest(bad=bad), self.assertRaises(SystemExit):
-                    package.release_notes(bad, [C5])
+                    package.release_notes(bad, boards)
             with self.assertRaises(SystemExit):
-                package.release_notes(entry, [C5], "v1.1.0")
+                package.release_notes(entry, boards, "v1.1.0")
 
     def test_bad_evidence(self):
         for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):
