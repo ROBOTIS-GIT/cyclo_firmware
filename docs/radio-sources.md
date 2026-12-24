@@ -33,6 +33,10 @@ merge conflict.
 | ELRS upload tools | `external/ExpressLRS` | `feature-k1-rx` | [5ad8f1a3](https://github.com/ROBOTIS-GIT/ExpressLRS/tree/5ad8f1a31b15107d87de8628da82837cc623154b) |
 | Hardware definitions | `external/Targets` | `feature-ai-sapiens-rx` | [1835b09e](https://github.com/ROBOTIS-GIT/Targets/tree/1835b09eb8cbdfc8c9ccc8a45e39d83cdad8322e) |
 
+The transmitter releases its own stop request at startup. The README at
+`66e8c14f` still describes the previous behavior; see the
+[corrected description](https://github.com/ROBOTIS-GIT/edgetx/blob/c278d66ef8631d41b1fd5a2c939ca86aa1204831/README.md#safety).
+
 Use `git ls-tree HEAD:external` for the full pinned IDs. The branch names
 identify the source lines. Avoid `--remote` when reproducing these pins.
 Each module retains its own license and notices.
