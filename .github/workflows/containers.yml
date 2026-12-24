@@ -46,5 +46,5 @@ jobs:
       - name: Check optional radio sources
         run: |
           git config -f .gitmodules --get-regexp '^submodule[.].*[.]url$' | awk '{print $2}' | sort > "$RUNNER_TEMP/urls"
-          printf '%s\n' https://github.com/ROBOTIS-GIT/{ExpressLRS,Targets,edgetx}.git | sort | diff - "$RUNNER_TEMP/urls"
+          printf '%s\n' https://github.com/ROBOTIS-GIT/{ExpressLRS,Targets,edgetx,radiomaster_sdcard}.git | sort | diff - "$RUNNER_TEMP/urls"
       - run: ./docker/test.sh

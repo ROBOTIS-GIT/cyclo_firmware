@@ -12,9 +12,11 @@ disconnected and use spare hardware for the first test.
 | IMU REV07 app through U2D2 | `cyclo-flash-imu` | [flash_app.sh](../scripts/k1_imu_rev07/flash_app.sh) |
 | HAT REV05 or REV07, both processors | `cyclo-provision-hat` | [provision_new_board.sh](../scripts/robots/k1/provision_new_board.sh) |
 | IMU REV07, loader and app | `cyclo-provision-imu` | [provision.sh](../scripts/k1_imu_rev07/provision.sh) |
-| EdgeTX Pocket firmware file | `cyclo-stage-pocket` (inspection) | [flash_radiomaster.sh](../scripts/robots/k1/flash_radiomaster.sh) |
+| Pocket transmitter, firmware build | Not included | [build_radiomaster.sh](../scripts/robots/k1/build_radiomaster.sh) |
+| Pocket transmitter, SD card files | `cyclo-stage-pocket` (inspection) | [flash_radiomaster.sh](../scripts/robots/k1/flash_radiomaster.sh) |
 
-All six wrappers default to an **offline plan**. The app wrappers update the
+The build script writes only to `out/`. The other six wrappers default to an
+**offline plan**. The app wrappers update the
 application slot and retain settings. Provisioning **erases all user flash**
 including the loader, app, factory records, settings, calibration and on-board
 backup. Save any required data separately before erasing.
@@ -262,7 +264,7 @@ saved H5 route and the loader state. After an interrupted app write, see
 at a packet boundary. A power loss or a forced kill can leave a route
 unrestored. Repeat preflight before any new full erase.
 
-For Pocket SD staging, see [radio sources](radio-sources.md#stage-one-pocket-firmware-file).
+For the Pocket transmitter, see the [transmitter guide](radio-sources.md#set-up-a-radiomaster-pocket).
 
 ## CLI and SDK contract
 
