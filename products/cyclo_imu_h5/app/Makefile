@@ -668,6 +668,7 @@ $(BUILD_CONFIG_MANIFEST): FORCE_BUILD_CONFIG $(BUILD_CONFIG_TOOL) Makefile | $(B
 		--frame-transform-name "$(BOARD_SENSOR_TO_BODY_TRANSFORM_NAME)" \
 		--sensor-to-body-matrix "$(BOARD_SENSOR_TO_BODY_MATRIX)" \
 		--frame-qualification "$(BOARD_SENSOR_TO_BODY_QUALIFICATION)" \
+		--variant "$(APP_VARIANT)" \
 		--lto "$(LTO)" \
 		--debug "$(DEBUG)" \
 		--warnings-as-errors "$(WARNINGS_AS_ERRORS)" \

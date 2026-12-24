@@ -53,12 +53,10 @@ export async function planApp(image: Uint8Array, policy: ImagePolicy) {
     throw new Error("application does not match selected PCB, model, version or layout");
   if (imu) {
     assertIcmImuBuildManifestMatchesBoard(imu, target.loader);
-    assertIcmImuManifestFlashPolicy(imu);
+    assertIcmImuManifestFlashPolicy(imu, allowCharacterization);
     if (readU16LE(image, imu.offset + 26) !== 1 ||
         imu.outputRateHz !== 1000 || (imu.flags & ((1 << 2) | (1 << 5) | (1 << 14))))
       throw new Error("unsupported IMU control table or build policy");
-    if (!allowCharacterization && (imu.flags & 0x4b || imu.sensorToBodyQualification.includes("DEFERRED")))
-      throw new Error("IMU is unqualified; explicitly select --allow-characterization for bench work");
   }
   const checksum = crc32(image);
   if (!/^[a-f0-9]{64}$/.test(digest) || await sha256(image) !== digest)
@@ -76,7 +74,7 @@ export function verifyInstalled(plan: AppPlan, info: BootInfo) {
 /** Keep a private copy between validation and BEGIN, including during port reconnects. */
 export async function flashApp(client: BootloaderClient, image: Uint8Array, policy: ImagePolicy,
     onProgress?: (done: number, total: number) => void, rate = 2, signal?: AbortSignal) {
-  const expectEmpty = policy.expectEmpty;
+  const { expectEmpty, allowCharacterization } = policy;
   const data = Uint8Array.from(image);
   const plan = await planApp(data, policy);
   checkId(client.dxl.getId());
@@ -85,6 +83,6 @@ export async function flashApp(client: BootloaderClient, image: Uint8Array, poli
   if (before.activeBaudIndex !== 2 || !(Number(before.baudMask) & (1 << 2)))
     throw new Error("loader entry speed not confirmed");
   await client.flash(data, onProgress, plan.identity.firmwareVersion, plan.loader, rate,
-                     {board: plan.board, expectEmpty, signal});
+                     {board: plan.board, allowCharacterization, expectEmpty, signal});
   return verifyInstalled(plan, await client.info());
 }

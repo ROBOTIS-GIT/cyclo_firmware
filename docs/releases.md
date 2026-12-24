@@ -82,7 +82,11 @@ Describe user-visible changes and any required update steps.
 
 Keep the application version in the product header, model XML and
 `APPLICATIONS` in `tests/check_images.py` in sync. Run `make models` after XML
-edits. Packaging checks the newest headings against the expected FW numbers
+edits. XML address 6 holds the target FW. Keep `MinimumFirmwareVersion`
+at the oldest version whose identity, UID and update entry are compatible.
+Raise it when those operations change. Only entry into the bootloader
+accepts this range. The new application must report the target FW after
+restart. Packaging checks the newest headings against the expected FW numbers
 and verifies the compiled identities and model files. The maintainer decides
 which products need a version bump.
 

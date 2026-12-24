@@ -146,9 +146,10 @@ export async function operate(req: Request, p: Progress, signal?: AbortSignal) {
     if (loaderClient?.dxl !== d) loaderClient = new BootloaderClient(d.session, d, expectedUid);
     return loaderClient;
   }
+  const identifyForEntry = (app: DynamixelClient) => identify(app, product, timeout, "entry");
   const enter = async (app: DynamixelClient) => {
     p.stage = "identity";
-    const identity = await identify(app, product, timeout);
+    const identity = await identifyForEntry(app);
     p.evidence.identity = identity;
     expectedUid = await readUid(app, product, timeout);
     expectedBaud = identity.baudIndex;
@@ -289,7 +290,7 @@ export async function operate(req: Request, p: Progress, signal?: AbortSignal) {
       signal?.throwIfAborted();
       const result = await withHatRoute(hub, saved, async switchToLoader => {
         if (v["from-app"]) {
-          const app = await reconnect(tcp, d => identify(d, product, timeout));
+          const app = await reconnect(tcp, identifyForEntry);
           await using(app, enter);
         }
         signal?.throwIfAborted();

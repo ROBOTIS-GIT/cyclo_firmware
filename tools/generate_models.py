@@ -72,8 +72,12 @@ def sdk_table(products):
              'import { field } from "./register.js";', "", "export const models = {"]
     for product in products:
         device = ElementTree.parse(MODELS / f"{product}.xml").getroot()
+        minimum = int(device.attrib["MinimumFirmwareVersion"])
+        fw = int(device.find("./ControlItems//Item[@Address='6']").attrib["Init"])
+        if not 1 <= minimum <= fw <= 255:
+            raise ValueError(f"{product}: invalid firmware compatibility range")
         lines.append(f"  {product}: {{ model: {int(device.attrib['ModelNumber'])}, "
-                     f"fw: {int(device.attrib['MinimumFirmwareVersion'])}, registers: {{")
+                     f"minFw: {minimum}, fw: {fw}, registers: {{")
         for item in sorted(device.findall("./ControlItems//Item"), key=lambda i: int(i.attrib["Address"])):
             a = item.attrib
             name = INDIRECT[a["Name"]][0] if "Continue" in a else a["Name"]

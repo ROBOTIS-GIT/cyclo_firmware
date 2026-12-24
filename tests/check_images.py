@@ -139,7 +139,7 @@ def check_model(root, product):
     _, model, _, version = APPLICATIONS[product]
     device = ElementTree.parse(root / "models" / f"{product}.xml").getroot()
     require(device.get("ModelNumber") == str(model) and
-            device.get("MinimumFirmwareVersion") == str(version),
+            1 <= int(device.get("MinimumFirmwareVersion", "0")) <= version <= 255,
             f"{product}: wrong XML identity")
     fields = {0: (2, model), 6: (1, version)}
     if product == "k1_hat_c5":
@@ -182,7 +182,9 @@ def check_matrix(root=ROOT, *, make_env=None):
     load(root, "cyclo_imu_h5", "rev07", "bootloader", make_env=make_env)
     imu = load(root, "cyclo_imu_h5", "rev07", "app", make_env=make_env)
     check_identity("cyclo_imu_h5", "rev07", imu)
-    imu_manifest(imu)
+    meta = imu_manifest(imu)
+    require(meta["qualification_marking"] == "PRODUCTION" and not meta["flags"] & (1 << 6),
+            "expected production IMU metadata")
     apps["cyclo_imu_h5-rev07"] = imu
     return apps
 
@@ -197,6 +199,10 @@ if __name__ == "__main__":
             image = path.read_bytes()
             check_application(product, path, image, profiling=True)
             check_identity(product, "rev07" if product == "cyclo_imu_h5" else "rev05", image)
+            if product == "cyclo_imu_h5":
+                meta = imu_manifest(image)
+                require(meta["qualification_marking"] == "PROFILE" and meta["flags"] & (1 << 6),
+                        "instrumented IMU image must require explicit characterization opt-in")
             print(f"{product} profiling markers verified")
     else:
         check_matrix()

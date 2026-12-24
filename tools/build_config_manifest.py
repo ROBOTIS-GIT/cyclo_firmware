@@ -15,6 +15,8 @@ import subprocess
 
 GYRO_RINGDOWN_GUARD_DWELL_US = 160_000
 DEPLOYABLE_ARTIFACT_ROLE = "PRODUCTION"
+VARIANT_ROLES = {"": DEPLOYABLE_ARTIFACT_ROLE, "profile/": "PROFILE",
+                 "experiment/": "EXPERIMENT", "experiment/profile/": "EXPERIMENT"}
 ANALYSIS_ARTIFACT_ROLE = "ANALYSIS_ONLY_NOT_FLASHABLE"
 CORDIC_HIL_ARTIFACT_ROLE = "NONCANONICAL_CORDIC_HIL_IMG"
 FRAME_QUALIFICATION = "PRODUCTION"
@@ -45,23 +47,19 @@ BOARD_IMU_PIN9_ROUTES: dict[str, dict[str, object]] = {
 }
 
 
-def artifact_role_for_lto(lto: int) -> tuple[str, bool]:
-    if lto == 1:
-        return DEPLOYABLE_ARTIFACT_ROLE, True
-    if lto == 0:
-        return ANALYSIS_ARTIFACT_ROLE, False
-    raise ValueError("LTO must be 0 or 1")
-
-
 def artifact_role_for_build(
     lto: int,
     *,
+    variant: str,
     has_production_estimator: bool,
     stm32_cordic_math: int,
     stm32c5_cordic_hil: int,
 ) -> tuple[str, bool]:
     """Derive flash policy from optimization and the estimator math backend."""
-    artifact_role, flashable = artifact_role_for_lto(lto)
+    if variant not in VARIANT_ROLES:
+        raise ValueError("invalid application variant")
+    if lto not in (0, 1):
+        raise ValueError("LTO must be 0 or 1")
     if type(has_production_estimator) is not bool:
         raise ValueError("production-estimator selection must be boolean")
     if stm32_cordic_math not in (0, 1):
@@ -74,19 +72,18 @@ def artifact_role_for_build(
                 "STM32C5_CORDIC_HIL requires STM32C5_CORDIC_MATH"
             )
         return CORDIC_HIL_ARTIFACT_ROLE, False
-    if (
-        flashable
-        and has_production_estimator
-        and stm32_cordic_math == 0
-    ):
+    if not lto or (has_production_estimator and not stm32_cordic_math):
         return ANALYSIS_ARTIFACT_ROLE, False
-    return artifact_role, flashable
+    return VARIANT_ROLES[variant], True
 
 
 def artifact_policy_matches_document(document: dict[str, object]) -> bool:
     """Return whether a digest-bearing build document advertises its true role."""
 
     lto = document.get("lto")
+    variant = document.get("variant")
+    if not isinstance(variant, str):
+        return False
     features = document.get("features")
     if type(lto) is not int or not isinstance(features, dict):
         return False
@@ -103,6 +100,7 @@ def artifact_policy_matches_document(document: dict[str, object]) -> bool:
     try:
         expected_role, expected_flashable = artifact_role_for_build(
             lto,
+            variant=variant,
             has_production_estimator=imu_debug_stream == 0,
             stm32_cordic_math=stm32_cordic_math,
             stm32c5_cordic_hil=stm32c5_cordic_hil,
@@ -490,6 +488,7 @@ def build_document(args: argparse.Namespace) -> dict[str, object]:
         )
     artifact_role, flashable = artifact_role_for_build(
         int(args.lto),
+        variant=args.variant,
         has_production_estimator=int(args.imu_debug_stream) == 0,
         stm32_cordic_math=stm32_cordic_math,
         stm32c5_cordic_hil=stm32c5_cordic_hil,
@@ -534,6 +533,7 @@ def build_document(args: argparse.Namespace) -> dict[str, object]:
         "sensor_clock": sensor_clock,
         "imu_pin9": imu_pin9,
         "lto": int(args.lto),
+        "variant": args.variant,
         "artifact_role": artifact_role,
         "flashable": flashable,
         "qualification_markings": [artifact_role],
@@ -624,12 +624,12 @@ def generated_header(document: dict[str, object]) -> bytes:
         or re.fullmatch(r"[0-9a-f]{64}", digest) is None
         or artifact_role
         not in (
-            DEPLOYABLE_ARTIFACT_ROLE,
+            *VARIANT_ROLES.values(),
             ANALYSIS_ARTIFACT_ROLE,
             CORDIC_HIL_ARTIFACT_ROLE,
         )
         or type(flashable) is not bool
-        or (artifact_role == DEPLOYABLE_ARTIFACT_ROLE) is not flashable
+        or (artifact_role in VARIANT_ROLES.values()) is not flashable
         or not artifact_policy_matches_document(document)
         or not verify_document(document)
     ):
@@ -640,6 +640,7 @@ def generated_header(document: dict[str, object]) -> bytes:
         "#define ICM_EFFECTIVE_BUILD_CONFIG_GENERATED_H\n"
         f'#define ICM_EFFECTIVE_BUILD_CONFIG_SHA256 "{digest}"\n'
         f'#define ICM_BUILD_ARTIFACT_ROLE "{artifact_role}"\n'
+        f"#define ICM_BUILD_INSTRUMENTED {int(bool(document['variant']))}u\n"
         f"#define ICM_BUILD_ARTIFACT_FLASHABLE {int(flashable)}u\n"
         "#endif\n"
     ).encode("ascii")
@@ -667,6 +668,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--frame-transform-name", required=True)
     parser.add_argument("--sensor-to-body-matrix", required=True)
     parser.add_argument("--frame-qualification", required=True)
+    parser.add_argument("--variant", choices=VARIANT_ROLES, required=True)
     parser.add_argument("--lto", choices=("0", "1"), required=True)
     parser.add_argument("--debug", choices=("0", "1"), required=True)
     parser.add_argument("--warnings-as-errors", choices=("0", "1"), required=True)

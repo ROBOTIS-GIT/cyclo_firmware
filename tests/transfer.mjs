@@ -107,8 +107,17 @@ const apps = await Promise.all(paths.map(async path => {
   await assert.rejects(planApp(bad, {...policy, sha256: await sha256(bad)}), /vector/);
   if (boot === "k1_imu_rev07") {
     assert.equal(plan.imu.sensorToBodyQualification, "PRODUCTION");
-    const legacy = Buffer.from(image);
     const base = plan.imu.offset;
+    for (const role of ["PROFILE", "EXPERIMENT"]) {
+      const instrumented = Buffer.from(image);
+      instrumented.writeUInt16LE(plan.imu.flags | (1 << 6), base + 12);
+      instrumented.fill(0, base + 168, base + 224);
+      instrumented.write(role, base + 168);
+      const bench = {...policy, sha256: await sha256(instrumented)};
+      await assert.rejects(planApp(instrumented, bench), /allow-characterization/);
+      await planApp(instrumented, {...bench, allowCharacterization: true});
+    }
+    const legacy = Buffer.from(image);
     legacy.writeUInt16LE(plan.imu.flags | 0x43, base + 12);
     legacy.fill(0, base + 144, base + 168);
     legacy.write("DEFERRED_HW_SIX_FACE", base + 144);
