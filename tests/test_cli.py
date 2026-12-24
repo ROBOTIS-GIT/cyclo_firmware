@@ -233,7 +233,7 @@ class Rig(ExitStack):
     def flash(self, *extra):
         args = (["scripts/robots/k1/flash_c5_app.sh", "--board-revision", "rev07", "--hat", HOST,
                  "--h5-id", "7", "--h5-uid", UID.hex()] if self.hat else
-                ["scripts/k1_imu_rev07/flash_app.sh", "--port", self.port, "--allow-characterization"])
+                ["scripts/k1_imu_rev07/flash_app.sh", "--port", self.port])
         args += ["--app", self.image, "--id", "7", "--sha256", sha256(self.image.read_bytes()).hexdigest(), *extra]
         before = len(self.packets)
         assert self.run(*args)["result"]["dryRun"] and len(self.packets) == before

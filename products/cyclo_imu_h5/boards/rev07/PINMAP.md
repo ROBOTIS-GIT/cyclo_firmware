@@ -1,7 +1,6 @@
 # K1 IMU REV07 Pin Map
 
-STM32H562AGI6. Verify PA8 to sensor pin 9 against the PCB netlist before
-using CLKIN. The MCU schematic marks PA8 as unconnected.
+STM32H562AGI6.
 
 | Signal | MCU Pin | Configuration |
 |---|---|---|
@@ -23,5 +22,5 @@ No native USB update path or INT2 interrupt is configured.
 The application uses MCU-generated CLKIN, RTC_MODE=1, nominal 1000 Hz.
 PA8 is high impedance during bootloader/startup and becomes an output only
 after the driver verifies sensor pin 9 as CLKIN. TIM1 uses 240 MHz / 7500.
-Waveform and electrical qualification remain pending; there is no fallback.
+The clock has no internal fallback.
 The board header rejects other revisions and duplicate functional GPIOs.

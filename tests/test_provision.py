@@ -154,7 +154,7 @@ class Tests(TestCase):
         hat = kind == "hat"
         role = "c5" if hat else "imu"
         argv = (["--board-revision", rev, "--c5-stlink", "AA", "--h5-stlink", "BB"] if hat else
-                ["--stlink", "AA", "--port", "/dev/fake", "--usb-serial", "fake", "--allow-characterization"])
+                ["--stlink", "AA", "--port", "/dev/fake", "--usb-serial", "fake"])
         a = job.arguments(kind, ["--bundle", "unused", "--sha256", "a"*64, "--fixture", kind+"-"+rev,
                                  "--preflight", *argv])
         targets = {key: Memory(key) for key in a.serials}

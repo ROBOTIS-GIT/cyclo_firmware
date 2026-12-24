@@ -91,6 +91,12 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(candidate["boards"][IMU]["imu_manifest"], meta)
             with self.assertRaises(SystemExit):
                 self.files(self.completed(IMU))
+            meta.update(flags=0, sensor_to_body_qualification="PRODUCTION", qualification_marking="PRODUCTION")
+            self.files(self.completed(IMU))
+            for bit in (0, 1, 6):
+                meta["flags"] = 1 << bit
+                with self.subTest(bit=bit), self.assertRaises(SystemExit):
+                    self.files(self.completed(IMU))
             for bit in (2, 3, 5, 14):
                 meta["flags"] = 1 << bit
                 with self.subTest(bit=bit), self.assertRaises(SystemExit):

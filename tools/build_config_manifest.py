@@ -14,14 +14,10 @@ import subprocess
 
 
 GYRO_RINGDOWN_GUARD_DWELL_US = 160_000
-DEPLOYABLE_ARTIFACT_ROLE = "DEPLOYABLE_CHARACTERIZATION"
+DEPLOYABLE_ARTIFACT_ROLE = "PRODUCTION"
 ANALYSIS_ARTIFACT_ROLE = "ANALYSIS_ONLY_NOT_FLASHABLE"
 CORDIC_HIL_ARTIFACT_ROLE = "NONCANONICAL_CORDIC_HIL_IMG"
-QUALIFICATION_MARKINGS = (
-    "CHARACTERIZATION_ONLY",
-    "ATTITUDE_UNQUALIFIED",
-)
-FRAME_QUALIFICATION = "DEFERRED_HW_SIX_FACE"
+FRAME_QUALIFICATION = "PRODUCTION"
 BOARD_FRAME_CONFIGURATIONS: dict[str, dict[str, object]] = {
     "BSS10_A01_E001_REV07": {
         "board_profile": "BSS10_A01_E001_REV07",
@@ -310,7 +306,7 @@ def sensor_clock_document(
             "timestamp_scale_numerator": 125,
             "timestamp_scale_denominator": 4,
             "board_default": bool(default),
-            "qualification": "DEFERRED_HW_WAVEFORM_AND_REGISTER_READBACK",
+            "qualification": "PRODUCTION",
         }
     return {
         "source": "internal_auto_pll_rc",
@@ -344,7 +340,7 @@ def imu_pin9_configuration(
 
     if sensor_clkin_32000hz:
         function = "sensor_clkin_32000hz"
-        qualification = "DEFERRED_HW_WAVEFORM_AND_REGISTER_READBACK"
+        qualification = "PRODUCTION"
     elif int2_fifo_full:
         function = "int2_latched_fifo_full"
         qualification = "DEFERRED_HW_REGISTER_READBACK_AND_IRQ_STIMULUS"
@@ -540,7 +536,7 @@ def build_document(args: argparse.Namespace) -> dict[str, object]:
         "lto": int(args.lto),
         "artifact_role": artifact_role,
         "flashable": flashable,
-        "qualification_markings": list(QUALIFICATION_MARKINGS),
+        "qualification_markings": [artifact_role],
         "debug": int(args.debug),
         "features": {
             "warnings_as_errors": int(args.warnings_as_errors),

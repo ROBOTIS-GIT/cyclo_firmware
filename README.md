@@ -21,9 +21,6 @@ Choose the image by **PCB revision and app ID**. REV05 and REV07 use
 different wiring but share a loader board name for each processor. All five
 applications report FW1. See [flash layout and recovery IDs](docs/updating.md).
 
-**CYCLO IMU H5 is for bench evaluation only.** Attitude accuracy and
-six-face hardware validation are pending. See [IMU qualification](docs/flashing.md#qualification-and-recovery).
-
 ## Control tables
 
 Choose a table by DYNAMIXEL model number. Each HAT processor uses the

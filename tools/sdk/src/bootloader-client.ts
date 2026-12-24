@@ -75,7 +75,7 @@ export function assertIcmImuManifestFlashPolicy(
   if (manifest.isAnalysisOnlyNotFlashable) {
     throw new Error(
       "refusing ICM analysis-only/non-flashable firmware; " +
-        "select a deployable characterization artifact; " +
+        "select a production image; " +
         "no BEGIN or erase was sent",
     );
   }

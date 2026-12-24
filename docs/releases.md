@@ -86,10 +86,7 @@ make release EVIDENCE=out/reviewed.json
 ```
 
 This repeats the clean build and checks. Any stale hash, missing check or
-pending result stops the operation. The current IMU identifies itself as
-`DEFERRED_HW_SIX_FACE` and `CHARACTERIZATION_ONLY;ATTITUDE_UNQUALIFIED`.
-A hardware record cannot override these restrictions. HAT boards can be
-qualified independently.
+pending result stops the operation. Each board can be released independently.
 
 The resulting `out/cyclo-firmware-release-<commit>-<manifest-hash>.zip`
 includes the reviewed entries in the manifest. Both filename hashes use

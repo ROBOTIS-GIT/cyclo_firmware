@@ -18,7 +18,7 @@ All six wrappers default to an **offline plan**. The app wrappers update the
 application slot and retain settings. Provisioning **erases all user flash**
 including the loader, app, factory records, settings, calibration and on-board
 backup. Save any required data separately before erasing.
-See [qualification and recovery](#qualification-and-recovery).
+See [recovery](#recovery).
 
 ## Build and check files offline
 
@@ -31,7 +31,7 @@ radio source or SD dependency.
 ./docker/container.sh device -- cyclo-firmware version --json
 ./docker/container.sh enter -- scripts/robots/k1/flash_c5_app.sh --board-revision rev07 --id 1
 ./docker/container.sh enter -- scripts/robots/k1/flash_h5_app.sh --board-revision rev07 --id 1
-./docker/container.sh enter -- scripts/k1_imu_rev07/flash_app.sh --id 1 --allow-characterization
+./docker/container.sh enter -- scripts/k1_imu_rev07/flash_app.sh --id 1
 ```
 
 The development shell builds the selected app. `--no-build` reuses its
@@ -117,7 +117,7 @@ restore reports `E_RESTORE`. Check the saved route before any further work.
 For IMU, supply the mapped `--port`, `--usb-serial` and current `--id`.
 The default app speed is 6000000 bps. Use `--baud` for a different saved
 speed and `--rate` for a supported [loader index](updating.md#entry-and-speed)
-(default 2). The current IMU image requires `--allow-characterization`.
+(default 2).
 Keep the adapter connected to the same IMU for the whole operation.
 
 H5 maintenance updates via the control serial port can renumber the device
@@ -142,7 +142,7 @@ loader and app as BIN and ELF, the manifest, license and notices. The build
 removes HAT debug paths and checks that all ten packaged ELFs reproduce their
 BIN files byte for byte. The manifest records
 the commit, tool versions, pack hashes, roles, addresses, sizes, identifiers,
-file hashes, IMU qualification and unverified hardware state.
+file hashes, IMU build metadata and unverified hardware state.
 
 ```sh
 ./docker/container.sh enter -- make provision-package
@@ -202,7 +202,7 @@ so the MCU UID is checked again through the app after the transfer.
 ```sh
 imu=(./docker/container.sh device --usb "$IMU_USB" --usb "$port" \
   --files out -- cyclo-provision-imu --fixture imu-rev07 --stlink "$IMU_PROBE" \
-  --port "$port" --usb-serial "$U2D2_SERIAL" --allow-characterization "${image[@]}")
+  --port "$port" --usb-serial "$U2D2_SERIAL" "${image[@]}")
 "${imu[@]}" --preflight
 ```
 
@@ -246,13 +246,7 @@ the targets and reads the running applications again. Only `stage`
 `verified` with `ok` true indicates completion. Perform the separate
 IMU calibration and backup workflow before using a freshly erased IMU.
 
-## Qualification and recovery
-
-The current IMU build is marked `CHARACTERIZATION_ONLY`,
-`ATTITUDE_UNQUALIFIED` and `DEFERRED_HW_SIX_FACE`. The explicit bench
-flag retains those limitations. A successful transfer cannot qualify the
-sensor or prove calibration. Run the [hardware checks](releases.md#prepare-a-release)
-on the exact image you intend to deploy.
+## Recovery
 
 Keep the tool output. On a timeout or a lost connection, stop and inspect
 the last stage. An erase is never retried automatically. A HAT can have

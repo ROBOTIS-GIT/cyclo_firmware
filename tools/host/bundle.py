@@ -111,9 +111,8 @@ def check_image(board, role, item, files, tmp, commit):
     if not app:
         require(image.count(loader.encode() + b"\0") == 1, f"{board}: invalid bootloader ID")
         return None
-    flags = ["--allow-characterization"] if target == "imu" else []
     report = cli("flash", "--dry-run", "--board", board, "--app", path,
-                 "--sha256", item["bin"]["sha256"], "--id", "1", *flags)
+                 "--sha256", item["bin"]["sha256"], "--id", "1")
     result = report["evidence"]["image"]
     require(report["result"]["dryRun"] and result["identity"]["modelNumber"] == model
             and result["identity"]["boardId"] == expected_id, "bad application identity")

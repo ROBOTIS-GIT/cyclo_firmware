@@ -28,6 +28,7 @@ CHECKS = {
 IMU_NON_PRODUCT = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 14)
 IMU_CHARACTERIZATION_ONLY = 1 << 0
 IMU_ATTITUDE_UNQUALIFIED = 1 << 1
+IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
 
 
 def encoded(value):
@@ -89,11 +90,11 @@ def bundle(commit, compiler, apps, notices, evidence=None):
             require(meta["git_revision"] == commit[:12] and not meta["flags"] & IMU_NON_PRODUCT,
                     "IMU source revision or build flags do not match a clean product build")
             if evidence is not None:
-                require(not meta["flags"] & (IMU_CHARACTERIZATION_ONLY | IMU_ATTITUDE_UNQUALIFIED)
-                        and "DEFERRED" not in meta["sensor_to_body_qualification"]
-                        and "UNQUALIFIED" not in meta["qualification_marking"]
-                        and "CHARACTERIZATION_ONLY" not in meta["qualification_marking"],
-                        "IMU firmware still marks attitude or mounting as unqualified")
+                require(not meta["flags"] & (IMU_CHARACTERIZATION_ONLY | IMU_ATTITUDE_UNQUALIFIED |
+                                             IMU_DEPLOYABLE_CHARACTERIZATION)
+                        and meta["sensor_to_body_qualification"] == "PRODUCTION"
+                        and meta["qualification_marking"] == "PRODUCTION",
+                        "expected production IMU firmware")
             info["imu_manifest"] = meta
         files[name] = image
         boards[board] = info
