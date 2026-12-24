@@ -111,7 +111,8 @@ def status(plan, role, ident, wait=False):
             time.sleep(.25)
     identity = result["identity"]
     require((identity["id"], identity["baudIndex"], identity["modelNumber"], identity["firmwareVersion"])
-            == (ident, 8, TARGETS[role][2], 1), f"{role}: unexpected post-install identity")
+            == (ident, 8, TARGETS[role][2], plan["devices"][role]["firmware"]["fw"]),
+            f"{role}: unexpected post-install identity")
     if role != "c5":
         require(result.get("uid") == plan["targets"][role]["uid"], f"{role}: application and SWD UIDs differ")
     return result
@@ -184,7 +185,8 @@ def program(a, tmp, plan, result):
         result["swd"] = {}
         for role, target in targets.items():
             identity = plan["targets"][role]
-            swd.install(role, target, identity, image(role, "bootloader"), image(role, "app"), progress)
+            swd.install(role, target, identity, image(role, "bootloader"), image(role, "app"),
+                        plan["devices"][role]["firmware"]["fw"], progress)
             result["swd"][role] = {"blankVerifiedBytes": identity["flash_kib"] * 1024, "loaderVerified": True}
 
     app_role = "imu" if a.kind == "imu" else "c5"

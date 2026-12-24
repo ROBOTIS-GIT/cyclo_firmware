@@ -5,7 +5,7 @@ Open-source firmware for the ROBOTIS CYCLO platform and DYNAMIXEL-based robot sy
 This repository includes the K1 HAT and CYCLO IMU applications, the DYNAMIXEL
 communication stack, sensor fusion libraries, bootloaders and firmware update tools.
 
-[Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Contribute](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) · [Build](#build) · [Read a board](docs/first-read.md) · [Update firmware](docs/flashing.md) · [Contribute](CONTRIBUTING.md)
 
 ## Boards
 
@@ -18,8 +18,9 @@ communication stack, sensor fusion libraries, bootloaders and firmware update to
 | `cyclo_imu_h5-rev07` | ICM-42688-P, 1 kHz orientation | `k1_imu_rev07` | `k1_imu_rev07.bin` |
 
 Choose the image by **PCB revision and app ID**. REV05 and REV07 use
-different wiring but share a loader board name for each processor. All five
-applications report FW1. See [flash layout and recovery IDs](docs/updating.md).
+different wiring but share a loader board name for each processor.
+See the [changelog](CHANGELOG.md) for product versions and
+[flash layout and recovery IDs](docs/updating.md).
 
 ## Control tables
 

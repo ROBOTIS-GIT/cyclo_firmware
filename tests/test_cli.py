@@ -15,6 +15,7 @@ import tty
 from contextlib import ExitStack
 from hashlib import sha256
 from ipaddress import IPv4Address
+from check_images import APPLICATIONS
 
 CLI = ["node", "tools/sdk/dist/cli.js"]
 # H5 has fixed ports. Give concurrent Linux package and transfer tests
@@ -37,8 +38,9 @@ def crc16(data):
 
 
 def application(model):
+    fw = next(version for _, number, _, version in APPLICATIONS.values() if number == model)
     table = bytearray(4096)
-    struct.pack_into("<H4xBBB", table, 0, model, 1, 7, 8)
+    struct.pack_into("<H4xBBB", table, 0, model, fw, 7, 8)
     table[28:40] = table[2828:2840] = UID
     table[39], table[59], table[65] = (1 if model == 210 else UID[-1]), 8, 8
     table[80:92] = b"BPRF" + bytes([1,0,250,0,6,84,96,0])

@@ -1,7 +1,7 @@
 # Application packages
 
 Use the physical PCB revision in the [board table](../README.md) to select
-an app. Both HAT revisions report FW1. The common bootloader cannot identify
+an app. Both HAT revisions share a product FW number. The common bootloader cannot identify
 the wiring. For the installed bootloader and recovery steps, see
 [Updating and recovery](updating.md).
 
@@ -67,6 +67,25 @@ the five product apps and the following files.
 | `LICENSE`, `THIRD_PARTY_NOTICES.txt` | Project license and [distribution notices](../THIRD_PARTY.md) |
 | `SHA256SUMS` | SHA-256 of every other archive entry |
 
+## Versioning
+
+A distribution tag such as `v1.0.0` groups independently versioned products.
+The device reports its own one-byte application FW at address 6. HAT REV05
+and REV07 share a number per processor. Bootloader and wire protocol versions
+are independent.
+
+Before packaging, prepend a section to [CHANGELOG.md](../CHANGELOG.md) using
+the existing headings. Use a new `vMAJOR.MINOR.PATCH` in descending order.
+Increment the FW only for products whose firmware changed. For unchanged
+products keep the previous number and write `No changes.` under the heading.
+Describe user-visible changes and any required update steps.
+
+Keep the application version in the product header, model XML and
+`APPLICATIONS` in `tests/check_images.py` in sync. Run `make models` after XML
+edits. Packaging checks the newest headings against the expected FW numbers
+and verifies the compiled identities and model files. The maintainer decides
+which products need a version bump.
+
 ## Prepare a release
 
 Copy `hardware-checks.json` outside the extracted package, for example to
@@ -97,14 +116,15 @@ This repeats the clean build and checks. Any stale hash, missing check or
 pending result stops the operation. Each board can be released independently.
 
 The resulting `out/cyclo-firmware-release-<commit>-<manifest-hash>.zip`
-includes the reviewed entries in the manifest. Both filename hashes use
+includes the tag and reviewed entries in the manifest. `RELEASE_NOTES.md`
+lists the included boards and their product changes. Both filename hashes use
 12 hexadecimal characters. Review the files and notices before distribution.
 These commands do not flash boards, sign artifacts, create tags or publish.
 
 ## Draft a GitHub release
 
 In **Actions → Firmware → Run workflow**, select `main`, enter a new tag
-such as `v1.0.0` and paste the reviewed JSON as one line. Use only public
+matching the newest changelog entry and paste the reviewed JSON as one line. Use only public
 information in workflow inputs. Alternatively, from the repository root run
 
 ```sh
@@ -114,7 +134,7 @@ gh workflow run firmware.yml --ref main -f tag=v1.0.0 \
 
 The workflow rebuilds the selected commit. If `main` has moved since the
 candidate was tested, use the new candidate and repeat the hardware checks.
-After verification, the workflow creates a draft with generated notes,
+After verification, the workflow creates a draft with the packaged release notes,
 the release ZIP, individual app binaries, manifest, checksums and licenses.
 The standalone `SHA256SUMS` also covers the ZIP. Bootloaders are excluded.
 

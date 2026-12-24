@@ -31,6 +31,36 @@ IMU_ATTITUDE_UNQUALIFIED = 1 << 1
 IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
 
 
+PRODUCT_NAMES = {"k1_hat_h5": "K1 HAT H5", "k1_hat_c5": "K1 HAT C5", "cyclo_imu_h5": "CYCLO IMU H5"}
+
+
+def release_notes(changelog, boards, tag=None):
+    """Check the newest changelog entry against the verified application matrix."""
+    sections = re.split(r"^## (.+)$", changelog, flags=re.MULTILINE)
+    tags = sections[1::2]
+    require(tags and len(set(tags)) == len(tags), "Missing or duplicate release heading")
+    versions = []
+    for name in tags:
+        match = re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", name)
+        require(match, f"Invalid release heading: {name}")
+        versions.append(tuple(map(int, match.groups())))
+    require(versions == sorted(versions, reverse=True), "Put the newest release first")
+    require(tag is None or tag == tags[0], f"Expected release tag {tags[0]}")
+
+    entry = re.split(r"^### (.+)$", sections[2], flags=re.MULTILINE)
+    expected = {f"{name} (FW{APPLICATIONS[key][3]})": key for key, name in PRODUCT_NAMES.items()}
+    require(not entry[0].strip() and sorted(entry[1::2]) == sorted(expected),
+            "Expected product headings: " + ", ".join(expected))
+    notes = [f"## {tags[0]}"]
+    for heading, text in zip(entry[1::2], entry[2::2]):
+        require(text.strip(), f"Missing changes for {heading}")
+        targets = sorted(board for board in boards if board.split("-")[0] == expected[heading])
+        if targets:
+            notes.append(f"### {heading}\n\n" + ", ".join(f"`{b}`" for b in targets) +
+                         "\n\n" + text.strip())
+    return tags[0], "\n\n".join(notes) + "\n"
+
+
 def encoded(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
@@ -64,7 +94,7 @@ def validate_records(template, evidence):
                 f"{board}: supply a public test record ID")
 
 
-def bundle(commit, compiler, apps, notices, evidence=None):
+def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, tag=None):
     template = hardware_template(commit, apps)
     files = dict(notices)
     if evidence is None:
@@ -73,6 +103,12 @@ def bundle(commit, compiler, apps, notices, evidence=None):
     else:
         validate_records(template, evidence)
         records = evidence["boards"]
+
+    if changelog is None:
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    version, notes = release_notes(changelog, records, tag)
+    if evidence is not None:
+        files["RELEASE_NOTES.md"] = notes.encode()
 
     boards = {}
     for board, record in records.items():
@@ -101,6 +137,7 @@ def bundle(commit, compiler, apps, notices, evidence=None):
 
     files["manifest.json"] = encoded({
         "schema": 1, "kind": "candidate" if evidence is None else "release",
+        **({"tag": version} if evidence is not None else {}),
         "commit": commit, "compiler": compiler, "role": "product-application",
         "verification": {"host_tests": "pass", "image_matrix": "pass",
                          "simulated_transfer": "pass"}, "boards": boards,
@@ -180,7 +217,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def build(commit, jobs, evidence, provisioning=False):
+def build(commit, jobs, evidence, provisioning=False, tag=None):
     # Only the pinned source and ordinary build tools enter the build. Ignore
     # caller Make overrides, local experiments and artifacts from earlier builds.
     env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()), "LC_ALL": "C",
@@ -194,6 +231,7 @@ def build(commit, jobs, evidence, provisioning=False):
         git("archive", "--format=tar", "-o", str(root / "source.tar"), commit)
         run("tar", "-xf", "source.tar")
         (root / "source.tar").unlink()
+        changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         run("npm", "--prefix", "tools/sdk", "ci", "--ignore-scripts", "--no-audit", "--no-fund")
         # transfer-test depends on images, which builds and verifies all ten binaries.
         run("make", f"-j{jobs}", "test", "transfer-test")
@@ -205,17 +243,20 @@ def build(commit, jobs, evidence, provisioning=False):
         apps = check_matrix(root, make_env=env)
         if provisioning:
             return provision_bundle(root, env, commit, compiler, apps, notices)
-        return bundle(commit, compiler, apps, notices, evidence)
+        return bundle(commit, compiler, apps, notices, evidence, changelog=changelog, tag=tag)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("candidate", "release", "provision"))
+    parser.add_argument("--tag", help="require this release tag in CHANGELOG.md")
     parser.add_argument("--evidence", type=Path, help="completed hardware-checks.json for release")
     parser.add_argument("-j", type=int, default=8, help="parallel build jobs (default 8)")
     args = parser.parse_args()
     if (args.kind == "release") != bool(args.evidence) or args.j < 1:
         parser.error("use candidate, provision or release --evidence FILE with a positive job count")
+    if args.tag is not None and args.kind != "release":
+        parser.error("--tag requires release")
     commit = git("rev-parse", "--verify", "HEAD")
     if git("status", "--porcelain"):
         require(args.kind == "candidate", "Use a clean checkout for provisioning and releases")
@@ -226,7 +267,7 @@ def main():
         evidence = json.loads(args.evidence.read_text(encoding="utf-8"))
         require(isinstance(evidence, dict) and evidence.get("commit") == commit,
                 "Expected hardware records for this exact commit")
-    files = build(commit, args.j, evidence, args.kind == "provision")
+    files = build(commit, args.j, evidence, args.kind == "provision", args.tag)
     # Different sets of qualified boards can be released from the same commit.
     suffix = "-" + sha256(files["manifest.json"]).hexdigest()[:12] if evidence else ""
     path = ROOT / "out" / f"cyclo-firmware-{args.kind}-{commit[:12]}{suffix}.zip"

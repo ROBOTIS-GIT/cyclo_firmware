@@ -66,7 +66,39 @@ class PackageTest(unittest.TestCase):
         manifest = json.loads(files["manifest.json"])
         info = verify(manifest, C5, self.apps[C5], require_release=True)
         self.assertEqual(set(manifest["boards"]), {C5})
-        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json", info["file"]})
+        self.assertEqual(set(files), {*self.notices, "SHA256SUMS", "manifest.json",
+                                      "RELEASE_NOTES.md", info["file"]})
+        notes = files["RELEASE_NOTES.md"].decode()
+        self.assertTrue(notes.startswith("## " + manifest["tag"] + "\n"))
+        self.assertIn(C5, notes)
+        self.assertNotIn("k1_hat_c5-rev07", notes)
+        self.assertNotIn("CYCLO IMU H5", notes)
+
+    def test_product_versions_are_independent_of_release_tag(self):
+        entry = """## v1.2.0
+### K1 HAT H5 (FW2)
+- Updated bridge.
+### K1 HAT C5 (FW1)
+- No changes.
+### CYCLO IMU H5 (FW1)
+- No changes.
+"""
+        with patch.object(package, "APPLICATIONS", {
+                "k1_hat_h5": ("k1_hat_h5", 210, 384, 2),
+                "k1_hat_c5": ("k1_hat_c5", 213, 128, 1),
+                "cyclo_imu_h5": ("k1_imu", 6040, 384, 1)}):
+            tag, notes = package.release_notes(entry, ["k1_hat_h5-rev05", C5], "v1.2.0")
+            self.assertEqual(tag, "v1.2.0")
+            self.assertIn("H5 (FW2)", notes)
+            self.assertIn("C5 (FW1)", notes)
+            self.assertNotIn("IMU", notes)
+            for bad in (entry.replace("FW2", "FW1"), entry + entry,
+                        entry.replace("v1.2.0", "v1.02.0"), entry + "## v2.0.0\n",
+                        entry.replace("- Updated bridge.", ""), entry.split("### CYCLO")[0]):
+                with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                    package.release_notes(bad, [C5])
+            with self.assertRaises(SystemExit):
+                package.release_notes(entry, [C5], "v1.1.0")
 
     def test_bad_evidence(self):
         for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):

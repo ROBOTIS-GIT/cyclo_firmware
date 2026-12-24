@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
 
-from check_images import ROOT, image_path
+from check_images import APPLICATIONS, ROOT, image_path
 from test_cli import CLI, HOST, Rig, UID
 
 sys.path.insert(0, str(ROOT / "tools/host"))
@@ -124,7 +124,7 @@ class Tests(TestCase):
             target.failure = failure
             identity = swd.inspect_target("imu", target)
             with self.assertRaises((TimeoutError, ValueError)):
-                swd.install("imu", target, identity, b"abc", b"abc", lambda *args: None)
+                swd.install("imu", target, identity, b"abc", b"abc", 1, lambda *args: None)
             self.assertEqual(target.events.count("erase"), 1)
             self.assertNotIn("reset", target.events)
             if failure != "compare":
@@ -150,6 +150,13 @@ class Tests(TestCase):
                     job.empty_imu(plan, 202)
                 sample[addr] ^= 1
 
+    def test_h5_metadata_tracks_application_version(self):
+        data = h5_metadata(b"image", 7)
+        # Record headers are 28 bytes, with the key at byte 14.
+        records = {struct.unpack_from("<H", data, pos + 14)[0]: data[pos+28:pos+32]
+                   for pos in range(16, len(data), 32)}
+        self.assertEqual(records[5], struct.pack("<I", 7))
+
     def exercise(self, tmp, kind, rev):
         hat = kind == "hat"
         role = "c5" if hat else "imu"
@@ -168,10 +175,12 @@ class Tests(TestCase):
                 name = pcb + "-" + section + ".bin"
                 (tmp / name).write_bytes(raw)
                 images[section] = {"bin": {"sha256": digest(raw), "file": name}}
-            doc["boards"][pcb] = {"images": images}
+            fw = APPLICATIONS[product][3]
+            doc["boards"][pcb] = {"images": images, "fw": fw}
             if key == "h5":
                 app = tmp / images["app"]["bin"]["file"]
-                subprocess.run(["tests/build/test_h5_metadata", app], input=h5_metadata(app.read_bytes()), check=True)
+                subprocess.run(["tests/build/test_h5_metadata", app],
+                               input=h5_metadata(app.read_bytes(), fw), check=True)
         plan = job.make_plan(a, doc)
         image = tmp / plan["devices"][role]["firmware"]["images"]["app"]["bin"]["file"]
         with Rig(image, hat) as rig:

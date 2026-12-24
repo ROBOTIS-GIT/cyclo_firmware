@@ -49,7 +49,7 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Select main'; exit 1; }
           [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
           printf '%s\n' "$EVIDENCE" > "$RUNNER_TEMP/reviewed.json"
-          python3 tools/package_firmware.py release -j 4 --evidence "$RUNNER_TEMP/reviewed.json"
+          python3 tools/package_firmware.py release -j 4 --tag "$TAG" --evidence "$RUNNER_TEMP/reviewed.json"
       - run: make -j4 profiles
       - run: make -C libs/imu_vqf cordic-integration-test fast-m33-test
       - run: make -C products/cyclo_imu_h5/app/test test-dxl-imu-negative-controls
@@ -121,9 +121,10 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           sha256sum -c SHA256SUMS
-          jq -e --arg sha "$GITHUB_SHA" '.kind == "release" and .commit == $sha' manifest.json
+          jq -e --arg sha "$GITHUB_SHA" --arg tag "$TAG" \
+            '.kind == "release" and .commit == $sha and .tag == $tag' manifest.json
           refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG")
           jq -e --arg ref "refs/tags/$TAG" 'all(.[]; .ref != $ref)' <<< "$refs"
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --generate-notes \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --notes-file RELEASE_NOTES.md \
             --title "Cyclo Firmware $TAG" ./*.zip ./*.bin manifest.json SHA256SUMS \
-            LICENSE THIRD_PARTY_NOTICES.txt
+            RELEASE_NOTES.md LICENSE THIRD_PARTY_NOTICES.txt

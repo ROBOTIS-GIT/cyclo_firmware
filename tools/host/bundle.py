@@ -22,13 +22,13 @@ MATRIX = {f"{details[0]}-{rev}": role for role, details in TARGETS.items()
 MAX_ZIP = 64 * 1024 * 1024
 
 
-def h5_metadata(image):
+def h5_metadata(image, fw):
     """Initial area 0 of stm32_eeprom. Publish the valid flag last."""
     def signed(header):
         return header[:-4] + pack("<I", crc32(header))
 
     data = signed(pack("<IHHII", 0x45504131, 1, 16, 1, 0))
-    values = [(2, APP), (3, len(image)), (4, crc32(image)), (5, 1), (6, 1), (1, 1)]
+    values = [(2, APP), (3, len(image)), (4, crc32(image)), (5, fw), (6, 1), (1, 1)]
     for seq, (key, value) in enumerate(values, 1):
         payload = pack("<B" if key == 1 else "<I", value)
         header = pack("<IHHIHHHHII", 0x45505231, 1, 28, seq, 2, key, len(payload),
@@ -85,7 +85,7 @@ def check_elf(path, image, address):
     require(linked.read_bytes() == image, f"{path.name}: BIN differs from ELF")
 
 
-def check_image(board, role, item, files, tmp, commit):
+def check_image(board, role, item, files, tmp, commit, fw):
     target = MATRIX[board]
     _, loader, model, _, _, _ = TARGETS[target]
     app = role == "app"
@@ -115,6 +115,7 @@ def check_image(board, role, item, files, tmp, commit):
                  "--sha256", item["bin"]["sha256"], "--id", "1")
     result = report["evidence"]["image"]
     require(report["result"]["dryRun"] and result["identity"]["modelNumber"] == model
+            and result["identity"]["firmwareVersion"] == fw
             and result["identity"]["boardId"] == expected_id, "bad application identity")
     if target != "imu":
         return None
@@ -144,11 +145,12 @@ def verify_bundle(path, sha256, tmp):
     cli("version")
     for board, info in doc["boards"].items():
         role = MATRIX[board]
-        require((info["product"], info["revision"], info["model"], info["fw"]) ==
-                (*board.split("-"), TARGETS[role][2], 1)
+        require((info["product"], info["revision"], info["model"]) ==
+                (*board.split("-"), TARGETS[role][2])
+                and type(info["fw"]) is int and 1 <= info["fw"] <= 255
                 and set(info["images"]) == {"bootloader", "app"}, f"{board}: product or firmware mismatch")
         for kind, item in info["images"].items():
-            imu = check_image(board, kind, item, files, tmp, commit)
+            imu = check_image(board, kind, item, files, tmp, commit, info["fw"])
             if kind == "app":
                 require(imu == info["imu_manifest"] and (not imu or imu["git_revision"] == commit[:12]),
                         f"{board}: wrong IMU build or qualification")
