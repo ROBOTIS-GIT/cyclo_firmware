@@ -86,6 +86,9 @@ compiler and Python 3.10+. No Arm compiler is required for those tests.
 
 ## Firmware updates
 
+Download application binaries from [Releases](https://github.com/ROBOTIS-GIT/cyclo_firmware/releases).
+For development builds, see [candidate packages](docs/releases.md#prepare-a-candidate).
+
 [Verify the download](docs/releases.md#check-a-download) and follow the
 [flashing guide](docs/flashing.md). An app update retains board settings.
 **Full provisioning erases all user flash, including calibration and factory records.**

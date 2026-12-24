@@ -32,6 +32,14 @@ applications independently of this distribution process.
 
 ## Prepare a candidate
 
+For each push to `main`, the [Firmware workflow](https://github.com/ROBOTIS-GIT/cyclo_firmware/actions/workflows/firmware.yml)
+builds a candidate ZIP. Sign in to GitHub, open the successful run for
+your commit and download the artifact within 30 days. Candidates are
+development builds. Use [Releases](https://github.com/ROBOTIS-GIT/cyclo_firmware/releases)
+for published applications.
+
+### Build locally
+
 Use the [build prerequisites](../README.md#build) including the complete
 Arm GNU Toolchain with its license file, Node.js and npm. Git and tar are
 required. The first run needs access to the locked SDK dependencies.
@@ -54,7 +62,7 @@ the five product apps and the following files.
 
 | File | Purpose |
 | --- | --- |
-| `manifest.json` | Full commit, compiler, board, embedded app ID, model, FW, length, SHA-256, verification status and IMU qualification flags |
+| `manifest.json` | Full commit, compiler, board, embedded app ID, model, FW, length, SHA-256, verification status and IMU build metadata |
 | `hardware-checks.json` | Blank hardware test record keyed by PCB and application hash |
 | `LICENSE`, `THIRD_PARTY_NOTICES.txt` | Project license and [distribution notices](../THIRD_PARTY.md) |
 | `SHA256SUMS` | SHA-256 of every other archive entry |
@@ -92,3 +100,24 @@ The resulting `out/cyclo-firmware-release-<commit>-<manifest-hash>.zip`
 includes the reviewed entries in the manifest. Both filename hashes use
 12 hexadecimal characters. Review the files and notices before distribution.
 These commands do not flash boards, sign artifacts, create tags or publish.
+
+## Draft a GitHub release
+
+In **Actions → Firmware → Run workflow**, select `main`, enter a new tag
+such as `v1.0.0` and paste the reviewed JSON as one line. Use only public
+information in workflow inputs. Alternatively, from the repository root run
+
+```sh
+gh workflow run firmware.yml --ref main -f tag=v1.0.0 \
+    -f evidence="$(jq -c . out/reviewed.json)"
+```
+
+The workflow rebuilds the selected commit. If `main` has moved since the
+candidate was tested, use the new candidate and repeat the hardware checks.
+After verification, the workflow creates a draft with generated notes,
+the release ZIP, individual app binaries, manifest, checksums and licenses.
+The standalone `SHA256SUMS` also covers the ZIP. Bootloaders are excluded.
+
+Check the target commit, board list and notes in the draft before choosing
+**Publish release**. The tag identifies the distribution and does not
+change the firmware version reported by a device.
