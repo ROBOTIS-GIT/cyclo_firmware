@@ -11,6 +11,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import check_images
 import package_firmware as package
 from verify_firmware import verify
 
@@ -86,13 +87,22 @@ class PackageTest(unittest.TestCase):
 ### CYCLO IMU H5 (FW1)
 - No changes.
 """
-        with patch.object(package, "APPLICATIONS", {
-                "k1_hat_h5": ("k1_hat_h5", 210, 384, 2),
-                "k1_hat_c5": ("k1_hat_c5", 213, 128, 1),
-                "cyclo_imu_h5": ("k1_imu", 6040, 384, 1)}):
+        versions = {"k1_hat_h5": 2, "k1_hat_c5": 1, "cyclo_imu_h5": 1}
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for product, version in versions.items():
+                header, macro = check_images.VERSION_HEADERS[product]
+                path = root / "products" / product / "app" / header
+                path.parent.mkdir(parents=True)
+                path.write_text(f"#define {macro} {version}u\n")
+            (root / "CHANGELOG.md").write_text(entry)
+            files = package.bundle(COMMIT, "compiler", {"k1_hat_h5-rev05": b"hub"}, self.notices, root=root)
+            info = json.loads(files["manifest.json"])["boards"]["k1_hat_h5-rev05"]
+            self.assertEqual(info["fw"], 2)
+            self.assertIn("-fw2-", info["file"])
             boards = {"k1_hat_h5-rev05": {"model": 210, "fw": 2, "file": "hub.bin"},
                       C5: {"model": 213, "fw": 1, "file": "power.bin"}}
-            tag, notes = package.release_notes(entry, boards, "v1.2.0")
+            tag, notes = package.release_notes(entry, boards, "v1.2.0", root=root)
             self.assertEqual(tag, "v1.2.0")
             self.assertIn("H5 | 210 | REV05 | 2 |", notes)
             self.assertIn("C5 | 213 | REV05 | 1 |", notes)
@@ -101,9 +111,19 @@ class PackageTest(unittest.TestCase):
                         entry.replace("v1.2.0", "v1.02.0"), entry + "## v2.0.0\n",
                         entry.replace("- Updated bridge.", ""), entry.split("### CYCLO")[0]):
                 with self.subTest(bad=bad), self.assertRaises(SystemExit):
-                    package.release_notes(bad, boards)
+                    package.release_notes(bad, boards, root=root)
             with self.assertRaises(SystemExit):
-                package.release_notes(entry, boards, "v1.1.0")
+                package.release_notes(entry, boards, "v1.1.0", root=root)
+
+    def test_invalid_version_header(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "products/k1_hat_h5/app/Core/Inc/hub_settings.h"
+            path.parent.mkdir(parents=True)
+            for value in ("", "0", "256", "01", "1+1", "1\n#define FW_VER 2"):
+                path.write_text(f"#define FW_VER {value}\n")
+                with self.subTest(value=value), self.assertRaises(SystemExit):
+                    check_images.firmware_version("k1_hat_h5", root)
 
     def test_bad_evidence(self):
         for update in ({"commit": "b" * 40}, {"boards": {}}, {"boards": {"unknown": {}}}):

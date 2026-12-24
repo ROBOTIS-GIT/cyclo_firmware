@@ -13,9 +13,9 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-from check_images import APPLICATIONS, LOADER_IDS, check_matrix, image_path, imu_manifest, require
+from check_images import (
+    APPLICATIONS, LOADER_IDS, ROOT, check_matrix, firmware_version, image_path, imu_manifest, require,
+)
 
 # Hardware records are reviewed by the maintainer. Never infer them from host tests.
 CHECKS = {
@@ -34,7 +34,7 @@ IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
 PRODUCT_NAMES = {"k1_hat_h5": "K1 HAT H5", "k1_hat_c5": "K1 HAT C5", "cyclo_imu_h5": "CYCLO IMU H5"}
 
 
-def release_notes(changelog, boards, tag=None):
+def release_notes(changelog, boards, tag=None, *, root=ROOT):
     """Check the newest changelog entry against the verified application matrix."""
     sections = re.split(r"^## (.+)$", changelog, flags=re.MULTILINE)
     tags = sections[1::2]
@@ -48,7 +48,7 @@ def release_notes(changelog, boards, tag=None):
     require(tag is None or tag == tags[0], f"Expected release tag {tags[0]}")
 
     entry = re.split(r"^### (.+)$", sections[2], flags=re.MULTILINE)
-    expected = {f"{name} (FW{APPLICATIONS[key][3]})": key for key, name in PRODUCT_NAMES.items()}
+    expected = {f"{name} (FW{firmware_version(key, root)})": key for key, name in PRODUCT_NAMES.items()}
     require(not entry[0].strip() and sorted(entry[1::2]) == sorted(expected),
             "Expected product headings: " + ", ".join(expected))
     repo = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "ROBOTIS-GIT/cyclo_firmware")
@@ -109,7 +109,7 @@ def validate_records(template, evidence):
                 f"{board}: supply a public test record ID")
 
 
-def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, tag=None):
+def bundle(commit, compiler, apps, notices, evidence=None, *, root=ROOT, tag=None):
     template = hardware_template(commit, apps)
     files = dict(notices)
     if evidence is None:
@@ -119,12 +119,12 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, ta
         validate_records(template, evidence)
         records = evidence["boards"]
 
-    if changelog is None:
-        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     boards = {}
     for board, record in records.items():
         product, rev = board.split("-")
-        prefix, model, _, fw = APPLICATIONS[product]
+        prefix, model, _ = APPLICATIONS[product]
+        fw = firmware_version(product, root)
         name = f"{board}-app-fw{fw}-{commit[:12]}.bin"
         image = apps[board]
         info = {
@@ -146,7 +146,7 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, ta
         files[name] = image
         boards[board] = info
 
-    version, notes = release_notes(changelog, boards, tag)
+    version, notes = release_notes(changelog, boards, tag, root=root)
     if evidence is not None:
         files["RELEASE_NOTES.md"] = notes.encode()
 
@@ -165,7 +165,7 @@ def bundle(commit, compiler, apps, notices, evidence=None, *, changelog=None, ta
 
 def provision_bundle(root, env, commit, compiler, apps, notices):
     """Use the exact binaries and linked ELFs from the matrix that just passed transfer-test."""
-    candidate = json.loads(bundle(commit, compiler, apps, notices)["manifest.json"])
+    candidate = json.loads(bundle(commit, compiler, apps, notices, root=root)["manifest.json"])
     files = dict(notices)
     boards = {}
     for board, info in candidate["boards"].items():
@@ -246,7 +246,6 @@ def build(commit, jobs, evidence, provisioning=False, tag=None):
         git("archive", "--format=tar", "-o", str(root / "source.tar"), commit)
         run("tar", "-xf", "source.tar")
         (root / "source.tar").unlink()
-        changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         run("npm", "--prefix", "tools/sdk", "ci", "--ignore-scripts", "--no-audit", "--no-fund")
         # transfer-test depends on images, which builds and verifies all ten binaries.
         run("make", f"-j{jobs}", "test", "transfer-test")
@@ -258,7 +257,7 @@ def build(commit, jobs, evidence, provisioning=False, tag=None):
         apps = check_matrix(root, make_env=env)
         if provisioning:
             return provision_bundle(root, env, commit, compiler, apps, notices)
-        return bundle(commit, compiler, apps, notices, evidence, changelog=changelog, tag=tag)
+        return bundle(commit, compiler, apps, notices, evidence, root=root, tag=tag)
 
 
 def main():

@@ -5,6 +5,7 @@ from pathlib import Path
 from struct import pack, unpack_from
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,15 +101,33 @@ def load(root, product, rev, role, *, make_env=None):
 
 # Expected application metadata, separate from the boot protocol and CT schema.
 APPLICATIONS = {
-    # product        image name   model  KiB  FW
-    "k1_hat_h5": ("k1_hat_h5", 210, 384, 1),
-    "k1_hat_c5": ("k1_hat_c5", 213, 128, 1),
-    "cyclo_imu_h5": ("k1_imu", 6040, 384, 1),
+    # product        image name   model  KiB
+    "k1_hat_h5": ("k1_hat_h5", 210, 384),
+    "k1_hat_c5": ("k1_hat_c5", 213, 128),
+    "cyclo_imu_h5": ("k1_imu", 6040, 384),
 }
 
 
-def check_identity(product, rev, image):
-    prefix, model, size, version = APPLICATIONS[product]
+VERSION_HEADERS = {
+    "k1_hat_h5": ("Core/Inc/hub_settings.h", "FW_VER"),
+    "k1_hat_c5": ("App/Inc/dxl/k1_dxl_ct.h", "K1_FIRMWARE_VERSION"),
+    "cyclo_imu_h5": ("App/Inc/control_table/icm_dxl_ct.h", "ICM_FIRMWARE_VERSION"),
+}
+
+
+def firmware_version(product, root=ROOT):
+    header, macro = VERSION_HEADERS[product]
+    path = root / "products" / product / "app" / header
+    values = re.findall(rf"^[ \t]*#define[ \t]+{macro}\b(.*)$", path.read_text(), re.M)
+    require(len(values) == 1, f"{path}: expected one definition of {macro}")
+    match = re.fullmatch(r"([1-9][0-9]{0,2})[uU]?", values[0].strip())
+    require(match and int(match[1]) <= 255, f"{path}: expected {macro} in 1..255")
+    return int(match[1])
+
+
+def check_identity(product, rev, image, root=ROOT):
+    prefix, model, size = APPLICATIONS[product]
+    version = firmware_version(product, root)
     header = pack("<IHHII", 0x43594249, 1, 64, APP, size * 1024)
     require(image.count(header) == 1, f"{product}: missing or ambiguous identity")
     pos = image.index(header)
@@ -124,7 +143,7 @@ def check_hat(root, product, *, make_env=None):
     for rev in ("rev05", "rev07"):
         boots.append(load(root, product, rev, "bootloader", make_env=make_env))
         app = load(root, product, rev, "app", make_env=make_env)
-        pos = check_identity(product, rev, app)
+        pos = check_identity(product, rev, app, root)
         apps[f"{product}-{rev}"] = app
         normalized.append(app[:pos+20] + app[pos+52:])
     require(boots[0] == boots[1], f"{product}: bootloaders diverged")
@@ -136,7 +155,8 @@ def check_hat(root, product, *, make_env=None):
 
 
 def check_model(root, product):
-    _, model, _, version = APPLICATIONS[product]
+    _, model, _ = APPLICATIONS[product]
+    version = firmware_version(product, root)
     device = ElementTree.parse(root / "models" / f"{product}.xml").getroot()
     require(device.get("ModelNumber") == str(model) and
             1 <= int(device.get("MinimumFirmwareVersion", "0")) <= version <= 255,
@@ -181,7 +201,7 @@ def check_matrix(root=ROOT, *, make_env=None):
     apps.update(check_hat(root, "k1_hat_c5", make_env=make_env))
     load(root, "cyclo_imu_h5", "rev07", "bootloader", make_env=make_env)
     imu = load(root, "cyclo_imu_h5", "rev07", "app", make_env=make_env)
-    check_identity("cyclo_imu_h5", "rev07", imu)
+    check_identity("cyclo_imu_h5", "rev07", imu, root)
     meta = imu_manifest(imu)
     require(meta["qualification_marking"] == "PRODUCTION" and not meta["flags"] & (1 << 6),
             "expected production IMU metadata")

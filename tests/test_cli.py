@@ -15,7 +15,9 @@ import tty
 from contextlib import ExitStack
 from hashlib import sha256
 from ipaddress import IPv4Address
-from check_images import APPLICATIONS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from check_images import firmware_version, APPLICATIONS
 
 CLI = ["node", "tools/sdk/dist/cli.js"]
 # H5 has fixed ports. Give concurrent Linux package and transfer tests
@@ -38,7 +40,7 @@ def crc16(data):
 
 
 def application(model):
-    fw = next(version for _, number, _, version in APPLICATIONS.values() if number == model)
+    fw = next(firmware_version(key) for key, (_, number, _) in APPLICATIONS.items() if number == model)
     table = bytearray(4096)
     struct.pack_into("<H4xBBB", table, 0, model, fw, 7, 8)
     table[28:40] = table[2828:2840] = UID

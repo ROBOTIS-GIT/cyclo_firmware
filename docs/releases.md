@@ -80,9 +80,17 @@ Increment the FW only for products whose firmware changed. For unchanged
 products keep the previous number and write `No changes.` under the heading.
 Describe user-visible changes and any required update steps.
 
-Keep the application version in the product header, model XML and
-`APPLICATIONS` in `tests/check_images.py` in sync. Run `make models` after XML
-edits. XML address 6 holds the target FW. Keep `MinimumFirmwareVersion`
+Set the FW number in the product header and update the corresponding model XML.
+[Image checks](../tools/check_images.py) and packaging read the version from the
+header in the build source. Use a decimal integer from 1 to 255.
+
+| Product | Header | Macro |
+| --- | --- | --- |
+| K1 HAT H5 | [hub_settings.h](../products/k1_hat_h5/app/Core/Inc/hub_settings.h) | `FW_VER` |
+| K1 HAT C5 | [k1_dxl_ct.h](../products/k1_hat_c5/app/App/Inc/dxl/k1_dxl_ct.h) | `K1_FIRMWARE_VERSION` |
+| CYCLO IMU H5 | [icm_dxl_ct.h](../products/cyclo_imu_h5/app/App/Inc/control_table/icm_dxl_ct.h) | `ICM_FIRMWARE_VERSION` |
+
+Run `make models` after XML edits. XML address 6 holds the target FW. Keep `MinimumFirmwareVersion`
 at the oldest version whose identity, UID and update entry are compatible.
 Raise it when those operations change. Only entry into the bootloader
 accepts this range. The new application must report the target FW after
@@ -127,12 +135,12 @@ These commands do not flash boards, sign artifacts, create tags or publish.
 
 ## Draft a GitHub release
 
-In **Actions → Firmware → Run workflow**, select `main`, enter a new tag
+In **Actions → Release → Run workflow**, select `main`, enter a new tag
 matching the newest changelog entry and paste the reviewed JSON as one line. Use only public
 information in workflow inputs. Alternatively, from the repository root run
 
 ```sh
-gh workflow run firmware.yml --ref main -f tag=v1.0.0 \
+gh workflow run release.yml --ref main -f tag=v1.0.0 \
     -f evidence="$(jq -c . out/reviewed.json)"
 ```
 

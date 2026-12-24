@@ -40,7 +40,7 @@ test-rev05 test-rev07:
 # Propagate only along the release matrix, not to explicit development builds.
 images: export CYCLO_PRODUCT_BUILD := 1
 images: all
-	MAKEFLAGS= python3 tests/check_images.py
+	MAKEFLAGS= python3 tools/check_images.py
 check: test images
 
 .PHONY: models check-models
@@ -64,7 +64,7 @@ profiles:
 	+$(MAKE) -C $(H5_APP_DIR) REV=rev05 K1_HAT_DETAILED_PROFILING=1 all
 	+$(MAKE) -C products/k1_hat_c5/app REV=rev05 K1_HAT_DETAILED_PROFILING=1 all
 	+$(MAKE) -C $(IMU_APP_DIR) $(IMU_PROFILE_FLAGS) all
-	python3 tests/check_images.py --profiles $(call app_bin,$(H5_APP_DIR),REV=rev05 K1_HAT_DETAILED_PROFILING=1) \
+	python3 tools/check_images.py --profiles $(call app_bin,$(H5_APP_DIR),REV=rev05 K1_HAT_DETAILED_PROFILING=1) \
 	  products/k1_hat_c5/app/build/profile/rev05/*.bin \
 	  $(call app_bin,$(IMU_APP_DIR),$(IMU_PROFILE_FLAGS))
 

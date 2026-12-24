@@ -536,7 +536,6 @@ def build_document(args: argparse.Namespace) -> dict[str, object]:
         "variant": args.variant,
         "artifact_role": artifact_role,
         "flashable": flashable,
-        "qualification_markings": [artifact_role],
         "debug": int(args.debug),
         "features": {
             "warnings_as_errors": int(args.warnings_as_errors),

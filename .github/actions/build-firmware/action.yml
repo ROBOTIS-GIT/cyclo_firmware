@@ -1,0 +1,50 @@
+name: Build firmware
+description: Package committed applications and check profiling and IMU builds
+inputs:
+  mode:
+    description: candidate or release
+    required: true
+  tag:
+    description: Release tag
+    required: false
+  evidence:
+    description: Reviewed hardware checks for this commit
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: 22
+    - name: Install Arm GNU Toolchain
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        name=arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi
+        curl -fsSL --retry 3 -o arm.tar.xz "https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/14.3.rel1/$name.tar.xz"
+        echo '8f6903f8ceb084d9227b9ef991490413014d991874a1e34074443c2a72b14dbd  arm.tar.xz' | sha256sum --check
+        tar -xf arm.tar.xz
+        echo "$RUNNER_TEMP/$name/bin" >> "$GITHUB_PATH"
+    # Both package modes run host tests, image checks and simulated transfers
+    # in a clean export of the commit, including a fresh SDK install.
+    - name: Build candidate
+      if: inputs.mode == 'candidate'
+      shell: bash
+      run: python3 tools/package_firmware.py candidate -j 4
+    - name: Build reviewed applications
+      if: inputs.mode == 'release'
+      env:
+        TAG: ${{ inputs.tag }}
+        EVIDENCE: ${{ inputs.evidence }}
+      shell: bash
+      run: |
+        [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Select main'; exit 1; }
+        [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+        printf '%s\n' "$EVIDENCE" > "$RUNNER_TEMP/reviewed.json"
+        python3 tools/package_firmware.py release -j 4 --tag "$TAG" --evidence "$RUNNER_TEMP/reviewed.json"
+    - shell: bash
+      run: make -j4 profiles
+    - shell: bash
+      run: make -C libs/imu_vqf cordic-integration-test fast-m33-test
+    - shell: bash
+      run: make -C products/cyclo_imu_h5/app/test test-dxl-imu-negative-controls

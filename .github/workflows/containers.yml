@@ -11,6 +11,7 @@ on:
       - tools/verify_firmware.py
       - tools/host/**
       - tools/package_firmware.py
+      - tools/check_images.py
       - tools/generate_models.py
       - models/**
       - scripts/**
@@ -27,6 +28,7 @@ on:
       - tools/verify_firmware.py
       - tools/host/**
       - tools/package_firmware.py
+      - tools/check_images.py
       - tools/generate_models.py
       - models/**
       - scripts/**

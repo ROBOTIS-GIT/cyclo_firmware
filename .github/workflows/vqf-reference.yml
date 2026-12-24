@@ -1,0 +1,20 @@
+name: VQF reference
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  vqf-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: dlaidig/vqf
+          ref: 86ba56bdd3158b9b05f9f9fe5596866ba326438c
+          path: .reference/vqf
+          persist-credentials: false
+      - run: make -C libs/imu_vqf official-m33 VQF_REF_DIR="$GITHUB_WORKSPACE/.reference/vqf"

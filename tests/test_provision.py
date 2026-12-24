@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
 
-from check_images import APPLICATIONS, ROOT, image_path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from check_images import firmware_version, ROOT, image_path
 from test_cli import CLI, HOST, Rig, UID
 
 sys.path.insert(0, str(ROOT / "tools/host"))
@@ -175,7 +177,7 @@ class Tests(TestCase):
                 name = pcb + "-" + section + ".bin"
                 (tmp / name).write_bytes(raw)
                 images[section] = {"bin": {"sha256": digest(raw), "file": name}}
-            fw = APPLICATIONS[product][3]
+            fw = firmware_version(product)
             doc["boards"][pcb] = {"images": images, "fw": fw}
             if key == "h5":
                 app = tmp / images["app"]["bin"]["file"]
