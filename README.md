@@ -145,6 +145,6 @@ restricted to use with ST microcontrollers or microprocessors under
 [ST SLA0044](products/k1_hat_h5/common/USB/LICENSE.stm32-mw-usb-device.md).
 Keep its [source notices](products/k1_hat_h5/common/USB/README.md) with it.
 
-The optional modules in `external/` keep their own licenses. EdgeTX is
-licensed under GPL-2.0, and ExpressLRS and its Targets under GPL-3.0. A
-transmitter firmware that you build from them is not covered by Apache-2.0.
+The optional modules in `external/` keep
+[their own licenses](THIRD_PARTY.md#optional-external-modules). A transmitter
+firmware built from EdgeTX is licensed under GPL-2.0, not Apache-2.0.
