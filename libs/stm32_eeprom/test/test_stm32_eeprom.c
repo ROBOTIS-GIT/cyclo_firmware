@@ -318,6 +318,61 @@ static void test_factory_reset_reports_obsolete_area_erase_failure(void)
     assert(!stm32_eep_get_u8(STM32_EEP_NS_DYNAMIXEL_HUB, 10u, &value));
 }
 
+static void test_compaction_across_batches(void)
+{
+    static uint8_t flash[2][8192] __attribute__((aligned(PROGRAM_UNIT)));
+    stm32_eep_config_t cfg = {
+        .area0_base = (uintptr_t)flash[0],
+        .area0_size = sizeof(flash[0]),
+        .area1_base = (uintptr_t)flash[1],
+        .area1_size = sizeof(flash[1]),
+        .flash_program_unit = PROGRAM_UNIT,
+        .erase = sim_erase,
+        .program = sim_program,
+    };
+    uint8_t value;
+
+    memset(flash, 0xff, sizeof(flash));
+    reset_sim_controls();
+    assert(stm32_eep_init(&cfg));
+
+    /* Descending IDs displace earlier entries. Updates and tombstones must
+     * win even if the original record was encountered in an earlier batch. */
+    assert(stm32_eep_put_u8(UINT16_MAX, UINT16_MAX, 42u));
+    for (int i = 129; i >= 0; --i) {
+        assert(stm32_eep_put_u8(0, (uint16_t)i, (uint8_t)i));
+    }
+    assert(stm32_eep_put_u8(1, 64, 17));
+    assert(stm32_eep_delete(0, 63));
+    assert(stm32_eep_put_u8(0, 64, 99));
+    assert(stm32_eep_delete(0, 128));
+
+    /* Interrupt the second batch, reopen the original area and retry. */
+    reset_sim_controls();
+    cut_program_call = 70;
+    cut_program_after_bytes = 8;
+    assert(!stm32_eep_repair());
+    assert(simulated_power_lost);
+    reset_sim_controls();
+    assert(stm32_eep_init(&cfg));
+    assert(stm32_eep_repair());
+    assert(stm32_eep_init(&cfg));
+    for (uint16_t i = 0; i < 130; ++i) {
+        bool present = stm32_eep_get_u8(0, i, &value);
+        assert(present == (i != 63 && i != 128));
+        if (present) {
+            assert(value == (i == 64 ? 99 : i));
+        }
+    }
+    assert(stm32_eep_get_u8(1, 64, &value) && value == 17);
+    assert(stm32_eep_get_u8(UINT16_MAX, UINT16_MAX, &value) && value == 42);
+    assert(stm32_eep_factory_reset(1));
+    assert(stm32_eep_init(&cfg));
+    assert(!stm32_eep_get_u8(1, 64, &value));
+    assert(stm32_eep_get_u8(0, 64, &value) && value == 99);
+    assert(stm32_eep_get_u8(UINT16_MAX, UINT16_MAX, &value) && value == 42);
+}
+
 static void test_compaction_preserves_latest(void)
 {
     uint8_t value = 0u;
@@ -1096,6 +1151,7 @@ int main(void)
     test_factory_reset_near_full_preserves_other_namespaces();
     test_factory_reset_reports_obsolete_area_erase_failure();
     test_compaction_preserves_latest();
+    test_compaction_across_batches();
     test_corrupt_record_is_ignored();
     test_repair_discards_corrupt_records();
     test_torn_record_is_reported_while_previous_value_survives();
