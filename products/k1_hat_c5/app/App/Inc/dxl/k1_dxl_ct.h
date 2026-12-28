@@ -224,7 +224,7 @@ extern "C" {
 #define K1_CT_SIZE                  1864u
 
 #define K1_MODEL_NUMBER             213u
-#define K1_FIRMWARE_VERSION         1u
+#define K1_FIRMWARE_VERSION         2u
 
 #define K1_DXL_BAUD_9600_INDEX      0u
 #define K1_DXL_BAUD_57600_INDEX     1u

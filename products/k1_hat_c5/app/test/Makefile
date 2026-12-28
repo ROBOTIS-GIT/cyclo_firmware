@@ -55,11 +55,17 @@ $(DXL_TABLE_TEST): $(DXL_TABLE_SOURCES) | $(BUILD_DIR)
 $(DXL_HEALTH_TEST): $(DXL_HEALTH_SOURCES) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter %.c,$^) -o $@
 
-test: $(BMS_MODBUS_TEST) $(DXL_PERSIST_TEST) $(DXL_TABLE_TEST) $(DXL_HEALTH_TEST)
+LED_TEST := $(BUILD_DIR)/test_led_service
+LED_SOURCES := test_led_service.c ../App/Src/services/k1_status_policy.c
+$(LED_TEST): $(LED_SOURCES) ../App/Src/services/led_service.c $(wildcard remote_stubs/*.h) | $(BUILD_DIR)
+	$(CC) -Iremote_stubs $(CPPFLAGS) $(CFLAGS) -Wno-pointer-to-int-cast $(LED_SOURCES) -o $@
+
+test: $(BMS_MODBUS_TEST) $(DXL_PERSIST_TEST) $(DXL_TABLE_TEST) $(DXL_HEALTH_TEST) $(LED_TEST)
 	./$(BMS_MODBUS_TEST)
 	./$(DXL_PERSIST_TEST)
 	./$(DXL_TABLE_TEST)
 	./$(DXL_HEALTH_TEST)
+	./$(LED_TEST)
 
 clean:
 	rm -rf $(BUILD_DIR)
@@ -93,6 +99,7 @@ test-remote: $(DUAL_REMOTE_TEST) $(REMOTE_SERVICE_TEST)
 	./$(REMOTE_SERVICE_TEST) startup-retry
 	./$(REMOTE_SERVICE_TEST) raw-passthrough
 	./$(REMOTE_SERVICE_TEST) remote2-raw
+	./$(REMOTE_SERVICE_TEST) led-source
 	./$(REMOTE_SERVICE_TEST) bms-current
 	./$(REMOTE_SERVICE_TEST) bms-version
 test-dma-ownership:
@@ -101,4 +108,4 @@ test: test-remote test-dma-ownership
 
 # Include profile and service headers when checking for stale tests.
 COMMON_DEPS := $(wildcard ../App/Inc/*/*.h) ../../boards/$(REV)/platform/k1_hat_profile.h
-$(BMS_MODBUS_TEST) $(DXL_PERSIST_TEST) $(DXL_TABLE_TEST) $(DXL_HEALTH_TEST) $(DUAL_REMOTE_TEST) $(REMOTE_SERVICE_TEST): $(COMMON_DEPS)
+$(BMS_MODBUS_TEST) $(DXL_PERSIST_TEST) $(DXL_TABLE_TEST) $(DXL_HEALTH_TEST) $(DUAL_REMOTE_TEST) $(REMOTE_SERVICE_TEST) $(LED_TEST): $(COMMON_DEPS)

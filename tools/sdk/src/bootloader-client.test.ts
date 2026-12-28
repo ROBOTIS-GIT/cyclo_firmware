@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { BootloaderClient } from "./bootloader-client.js";
+import { boards } from "./device.js";
 import { DynamixelClient } from "./dynamixel-client.js";
+import { models as appModels } from "./models.generated.js";
 import {
   Instruction,
   RESERVED_BOOTLOADER,
@@ -94,7 +96,7 @@ function bootInfoStatus(
 
 const models = {k1_hat_h5: 210, k1_hat_c5: 213, k1_imu_rev07: 6040} as const;
 
-function revisionImage(boardId: string, modelOverride?: number): Uint8Array {
+function revisionImage(boardId: string, modelOverride?: number, fwOverride?: number): Uint8Array {
   const board = boardId.startsWith("k1_hat_h5") ? "k1_hat_h5" :
     boardId === "k1_imu_rev07" ? "k1_imu_rev07" : "k1_hat_c5";
   const image = new Uint8Array(128);
@@ -103,7 +105,8 @@ function revisionImage(boardId: string, modelOverride?: number): Uint8Array {
   view.setUint16(36, 1, true); view.setUint16(38, 64, true);
   view.setUint32(40, 0x08020000, true);
   view.setUint32(44, (board === "k1_hat_c5" ? 128 : 384) * 1024, true);
-  view.setUint16(48, 1, true);
+  const product = board === "k1_imu_rev07" ? "cyclo_imu_h5" : board;
+  view.setUint16(48, fwOverride ?? appModels[product].fw, true);
   view.setUint16(50, modelOverride ?? models[board], true);
   image.set(new TextEncoder().encode(boardId), 52);
   return image;
@@ -124,7 +127,7 @@ for (const [boardId, imageId, maximum, advertised, expected] of [
   for (let i = 0; i < count + 3; ++i)
     session.packets.push(buildPacket(1, Instruction.Status, Uint8Array.of(0), RESERVED_BOOTLOADER, {byteStuff: false}));
   await new BootloaderClient(session as unknown as PacketSession,
-    new FakeDxl(models[boardId]) as unknown as DynamixelClient).flash(image);
+    new FakeDxl(models[boardId]) as unknown as DynamixelClient).flash(image, undefined, appModels[boardId].fw);
   const writes = session.writes.map(packet => parsePacket(packet));
   const data = writes.filter(packet => packet.instruction === Instruction.Write);
   assert.equal(data.length, count);
@@ -245,6 +248,19 @@ for (const [board, imageId, wrongModel] of [
       new FakeDxl(models[board]) as unknown as DynamixelClient);
     await assert.rejects(client.flash(revisionImage(imageId, wrongModel), undefined, 0, board, 6),
       /incompatible application identity/);
+    assert.deepEqual(session.writes.map(p => parsePacket(p).instruction), [Instruction.Info]);
+  });
+}
+
+for (const board of ["k1_hat_c5-rev05", "k1_hat_c5-rev07"] as const) {
+  test(board + " rejects a FW1 target before BEGIN even though FW1 can enter the loader", async () => {
+    const session = new FakeSession();
+    session.packets.push(bootInfoStatus("k1_hat_c5", {appBase: 0x08020000, appMaxSize: 128 * 1024}));
+    const client = new BootloaderClient(session as unknown as PacketSession,
+      new FakeDxl(models.k1_hat_c5) as unknown as DynamixelClient);
+    const oldImage = revisionImage(boards[board].app, undefined, 1);
+    await assert.rejects(client.flash(oldImage, undefined, 1, "k1_hat_c5", 2, {board}),
+      /selected PCB or loader mismatch/);
     assert.deepEqual(session.writes.map(p => parsePacket(p).instruction), [Instruction.Info]);
   });
 }

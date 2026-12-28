@@ -20,7 +20,7 @@ with the files extracted under `out/download`, run
 ```sh
 (cd out/download && sha256sum -c SHA256SUMS)
 python3 tools/verify_firmware.py --require-release out/download/manifest.json \
-    k1_hat_c5-rev05 out/download/k1_hat_c5-rev05-app-fw1-*.bin
+    k1_hat_c5-rev05 out/download/k1_hat_c5-rev05-app-fw2-*.bin
 ```
 
 The second check compares the actual bytes with the selected board's length
@@ -84,17 +84,19 @@ product FW changes. For example, the following is a complete release entry.
 
 ### General
 
-- Update the installation guide.
+- Report which apps and bootloaders use changed shared libraries in CI.
 ```
 
 List each new or updated product once with its FW number. Product notes can
-stand alone or follow `General` under the same tag. For example, if the C5
-also changes, append the following to that entry.
+stand alone or follow `General` under the same tag. When the C5 update ships
+in a later release, add a new section above the previous release.
 
 ```markdown
+## v1.0.2
+
 ### K1 HAT C5 (FW2)
 
-- Improve battery status reporting on REV05 and REV07.
+- Update the chest LED patterns on REV05 and REV07.
 ```
 
 Describe user-visible changes and any required update steps. Leave earlier
@@ -151,7 +153,7 @@ run the following before drafting a new release. Substitute the actual new
 tag from the top of the changelog.
 
 ```sh
-python3 tools/check_changelog.py --published out/download/manifest.json --tag v1.0.1
+python3 tools/check_changelog.py --published out/download/manifest.json --tag v1.0.2
 ```
 
 ### Shared library impact
@@ -191,7 +193,7 @@ In **Actions → Release → Run workflow**, select `main` and enter the tag
 from the newest changelog entry. For example, from the repository root run
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v1.0.1
+gh workflow run release.yml --ref main -f tag=v1.0.2
 ```
 
 The workflow rebuilds the selected commit and runs the automated checks.

@@ -3,6 +3,18 @@
 The release tag identifies a distribution. FW numbers are the values
 reported by the individual products at control-table address 6.
 
+## v1.0.2
+
+### K1 HAT C5 (FW2)
+
+- On REV05 and REV07, the chest LEDs alternate between bright and dim at
+  2 Hz for E-stop (red), C5 DYNAMIXEL communication faults (purple),
+  battery faults (yellow) and loss of the Remote 1 signal (magenta).
+- The LEDs blink on and off at 0.5 Hz for BMS communication loss (yellow)
+  and while waiting for the first Remote 1 signal (magenta).
+- A white sweep indicates that the controller is disconnected or has yet
+  to connect. A blue pulse indicates maintenance mode.
+
 ## v1.0.1
 
 ### General
