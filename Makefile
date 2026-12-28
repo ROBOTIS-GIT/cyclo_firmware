@@ -32,6 +32,7 @@ SUITES := $(patsubst %/Makefile,%,$(wildcard libs/*/Makefile)) products/k1_hat_h
 .PHONY: $(SUITES) test-rev05 test-rev07
 test: $(SUITES) test-rev05 test-rev07 check-models
 	python3 tests/test_package.py
+	python3 tests/test_library_impact.py
 	python3 tests/test_radio_stage.py
 $(SUITES):
 	+$(MAKE) -C $@ test

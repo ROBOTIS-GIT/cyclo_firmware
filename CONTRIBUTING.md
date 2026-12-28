@@ -15,6 +15,12 @@ security issues.
 
 ## Verify a change
 
+For firmware updates, follow the [product versioning rules](docs/releases.md#versioning).
+List each new or updated product once in the newest changelog section and
+run `python3 tools/check_changelog.py`. Unchanged products can be omitted.
+For library edits, review the [affected apps and bootloaders](docs/releases.md#shared-library-impact)
+in the CI summary before deciding which product versions to increment.
+
 Start with the [build instructions](README.md#build). Before submitting a
 change, run the following on a clean checkout.
 

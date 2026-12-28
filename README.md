@@ -19,8 +19,9 @@ communication stack, sensor fusion libraries, bootloaders and firmware update to
 
 Choose the image by **PCB revision and app ID**. REV05 and REV07 use
 different wiring but share a loader board name for each processor.
-See the [changelog](CHANGELOG.md) for product versions and
-[flash layout and recovery IDs](docs/updating.md).
+See the [changelog](CHANGELOG.md) for product changes, the
+[release download table](https://github.com/ROBOTIS-GIT/cyclo_firmware/releases/latest)
+for all shipped versions and the [flash layout and recovery IDs](docs/updating.md).
 
 ## Control tables
 

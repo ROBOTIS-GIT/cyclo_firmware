@@ -19,6 +19,125 @@ COMMIT = "a" * 40
 C5 = "k1_hat_c5-rev05"
 IMU = "cyclo_imu_h5-rev07"
 
+BASE = """## v1.0.0
+### K1 HAT H5 (FW1)
+- First bridge.
+### K1 HAT C5 (FW1)
+- First power controller.
+### CYCLO IMU H5 (FW1)
+- First IMU.
+"""
+POWER_CHANGE = """## v1.0.1
+### K1 HAT C5 (FW2)
+- Improve battery reporting.
+"""
+
+
+def write_versions(root, **versions):
+    for product, version in versions.items():
+        header, macro = check_images.VERSION_HEADERS[product]
+        path = root / "products" / product / "app" / header
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"#define {macro} {version}u\n")
+
+
+class ChangelogTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        write_versions(self.root, k1_hat_h5=1, k1_hat_c5=2, cyclo_imu_h5=1)
+        self.changelog = POWER_CHANGE + BASE
+        self.published = {
+            "schema": 1, "kind": "release", "role": "product-application", "tag": "v1.0.0",
+            "boards": {board: {"fw": 1} for board in
+                       ("k1_hat_h5-rev05", "k1_hat_h5-rev07", C5, "k1_hat_c5-rev07", IMU)},
+        }
+
+    def check(self, text, **options):
+        return package.check_changelog(text, root=self.root, **options)
+
+    def test_one_change_still_packages_every_board(self):
+        (self.root / "CHANGELOG.md").write_text(self.changelog)
+        apps = {board: board.encode() for board in self.published["boards"]}
+        meta = {"git_revision": COMMIT[:12], "flags": 0,
+                "sensor_to_body_qualification": "PRODUCTION", "qualification_marking": "PRODUCTION"}
+        with patch.object(package, "imu_manifest", return_value=meta):
+            for release in (False, True):
+                files = package.bundle(COMMIT, "compiler", apps, {}, release=release, root=self.root)
+                manifest = json.loads(files["manifest.json"])
+                self.assertEqual(set(manifest["boards"]), set(apps))
+                for board, image in apps.items():
+                    info = verify(manifest, board, image, require_release=release)
+                    self.assertEqual(info["fw"], 2 if board.startswith("k1_hat_c5-") else 1)
+                    self.assertEqual(files[info["file"]], image)
+        notes = files["RELEASE_NOTES.md"].decode()
+        for info in manifest["boards"].values():
+            self.assertIn(f"/releases/download/v1.0.1/{info['file']})", notes)
+        self.assertEqual(notes.split("## Changes\n\n")[1].strip(),
+                         "### K1 HAT C5\n\n- Improve battery reporting.")
+
+    def test_skipped_products_inherit_their_own_last_version(self):
+        write_versions(self.root, k1_hat_h5=2, k1_hat_c5=3)
+        changes = ("## v1.1.1\n### K1 HAT C5 (FW3)\n- Improve polling.\n"
+                   "## v1.1.0\n### K1 HAT H5 (FW2)\n- Update bridge.\n" + self.changelog)
+        self.assertEqual(self.check(changes), ("v1.1.1", {"k1_hat_c5": "- Improve polling."}))
+        with self.assertRaisesRegex(SystemExit, "decreased"):
+            self.check(changes.replace("FW3", "FW1"))
+
+    def test_missing_and_invalid_product_entries(self):
+        for bad in (BASE, POWER_CHANGE, "## v1.0.1\n" + BASE,
+                    POWER_CHANGE.replace("FW2", "FW1") + BASE,
+                    POWER_CHANGE.replace("FW2", "FW256") + BASE,
+                    POWER_CHANGE.replace("C5", "Unknown") + BASE,
+                    POWER_CHANGE.replace("- Improve battery reporting.", "") + BASE,
+                    POWER_CHANGE.replace("- Improve battery reporting.", "No changes.") + BASE,
+                    POWER_CHANGE + "### K1 HAT C5 (FW2)\n- Duplicate.\n" + BASE):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                self.check(bad)
+        write_versions(self.root, k1_hat_h5=2)
+        with self.assertRaisesRegex(SystemExit, "K1 HAT H5"):
+            self.check(self.changelog)
+
+    def test_new_product_requires_an_entry(self):
+        old = BASE.split("### CYCLO")[0]
+        with self.assertRaisesRegex(SystemExit, "CYCLO IMU H5"):
+            self.check(POWER_CHANGE + old)
+        text = POWER_CHANGE + "### CYCLO IMU H5 (FW1)\n- Add IMU.\n" + old
+        published = {**self.published, "boards": self.published["boards"].copy()}
+        del published["boards"][IMU]
+        self.assertIn("cyclo_imu_h5", self.check(text, published=published)[1])
+
+    def test_ci_requires_all_changes_since_the_published_release(self):
+        write_versions(self.root, k1_hat_h5=2)
+        latest = "## v1.0.2\n### K1 HAT H5 (FW2)\n- Update bridge.\n"
+        # The C5 change was recorded, but its release was never published.
+        with self.assertRaisesRegex(SystemExit, "missing changes for K1 HAT C5"):
+            self.check(latest + self.changelog, published=self.published)
+        combined = latest + POWER_CHANGE.split("\n", 1)[1] + BASE
+        self.assertEqual(set(self.check(combined, published=self.published)[1]),
+                         {"k1_hat_h5", "k1_hat_c5"})
+
+    def test_published_baseline_and_rebuilding_the_current_candidate(self):
+        self.check(self.changelog, tag="v1.0.1", published=self.published)
+        write_versions(self.root, k1_hat_c5=1)
+        self.check(BASE, published=self.published)
+        with self.assertRaisesRegex(SystemExit, "already been published"):
+            self.check(BASE, tag="v1.0.0", published=self.published)
+
+    def test_ci_rejects_a_modified_baseline_or_broken_manifest(self):
+        # Editing a historical entry cannot disguise a missing version bump in the latest entry.
+        write_versions(self.root, k1_hat_h5=2)
+        edited = self.changelog.replace("H5 (FW1)\n- First bridge", "H5 (FW2)\n- First bridge")
+        with self.assertRaisesRegex(SystemExit, "published manifest"):
+            self.check(edited, published=self.published)
+        write_versions(self.root, k1_hat_h5=1)
+        for change in ({"kind": "candidate"}, {"tag": "v1.1.0"}, {"boards": {}},
+                       {"boards": {**self.published["boards"], C5: {"fw": 2}}},
+                       {"boards": {C5: {"fw": True}}}):
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                self.check(self.changelog, published={**self.published, **change})
+
 
 class PackageTest(unittest.TestCase):
     def setUp(self):
@@ -83,15 +202,11 @@ class PackageTest(unittest.TestCase):
 - No changes.
 ### CYCLO IMU H5 (FW1)
 - No changes.
-"""
+""" + BASE
         versions = {"k1_hat_h5": 2, "k1_hat_c5": 1, "cyclo_imu_h5": 1}
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for product, version in versions.items():
-                header, macro = check_images.VERSION_HEADERS[product]
-                path = root / "products" / product / "app" / header
-                path.parent.mkdir(parents=True)
-                path.write_text(f"#define {macro} {version}u\n")
+            write_versions(root, **versions)
             (root / "CHANGELOG.md").write_text(entry)
             files = package.bundle(COMMIT, "compiler", {"k1_hat_h5-rev05": b"hub"}, self.notices, root=root)
             info = json.loads(files["manifest.json"])["boards"]["k1_hat_h5-rev05"]
@@ -104,6 +219,7 @@ class PackageTest(unittest.TestCase):
             self.assertIn("H5 | 210 | REV05 | 2 |", notes)
             self.assertIn("C5 | 213 | REV05 | 1 |", notes)
             self.assertNotIn("IMU", notes)
+            self.assertNotIn("No changes.", notes)
             for bad in (entry.replace("FW2", "FW1"), entry + entry,
                         entry.replace("v1.2.0", "v1.02.0"), entry + "## v2.0.0\n",
                         entry.replace("- Updated bridge.", ""), entry.split("### CYCLO")[0]):

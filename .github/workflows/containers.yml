@@ -11,6 +11,8 @@ on:
       - tools/verify_firmware.py
       - tools/host/**
       - tools/package_firmware.py
+      - tools/check_changelog.py
+      - tools/report_library_impact.py
       - tools/check_images.py
       - tools/generate_models.py
       - models/**
@@ -28,6 +30,8 @@ on:
       - tools/verify_firmware.py
       - tools/host/**
       - tools/package_firmware.py
+      - tools/check_changelog.py
+      - tools/report_library_impact.py
       - tools/check_images.py
       - tools/generate_models.py
       - models/**

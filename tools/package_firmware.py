@@ -7,15 +7,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
+from check_changelog import PRODUCT_NAMES, check_changelog
 from check_images import (
     APPLICATIONS, LOADER_IDS, ROOT, check_matrix, firmware_version, image_path, imu_manifest, require,
 )
+from report_library_impact import library_dependencies
 
 # imu_build_manifest.h marks lab, dirty, analysis and CORDIC HIL builds.
 IMU_NON_PRODUCT = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 14)
@@ -24,49 +25,30 @@ IMU_ATTITUDE_UNQUALIFIED = 1 << 1
 IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
 
 
-PRODUCT_NAMES = {"k1_hat_h5": "K1 HAT H5", "k1_hat_c5": "K1 HAT C5", "cyclo_imu_h5": "CYCLO IMU H5"}
-
-
 def release_notes(changelog, boards, tag=None, *, root=ROOT):
-    """Check the newest changelog entry against the verified application matrix."""
-    sections = re.split(r"^## (.+)$", changelog, flags=re.MULTILINE)
-    tags = sections[1::2]
-    require(tags and len(set(tags)) == len(tags), "Missing or duplicate release heading")
-    versions = []
-    for name in tags:
-        match = re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", name)
-        require(match, f"Invalid release heading: {name}")
-        versions.append(tuple(map(int, match.groups())))
-    require(versions == sorted(versions, reverse=True), "Put the newest release first")
-    require(tag is None or tag == tags[0], f"Expected release tag {tags[0]}")
-
-    entry = re.split(r"^### (.+)$", sections[2], flags=re.MULTILINE)
-    expected = {f"{name} (FW{firmware_version(key, root)})": key for key, name in PRODUCT_NAMES.items()}
-    require(not entry[0].strip() and sorted(entry[1::2]) == sorted(expected),
-            "Expected product headings: " + ", ".join(expected))
+    """List every packaged board, but describe only the products that changed."""
+    version, entries = check_changelog(changelog, tag, root=root)
     repo = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "ROBOTIS-GIT/cyclo_firmware")
-    docs = f"{repo}/blob/{tags[0]}/docs"
-    assets = f"{repo}/releases/download/{tags[0]}"
+    docs = f"{repo}/blob/{version}/docs"
+    assets = f"{repo}/releases/download/{version}"
     rows = ["| Product | Model | PCB | FW | Download |", "| --- | ---: | --- | ---: | --- |"]
     changes = []
-    for heading, text in zip(entry[1::2], entry[2::2]):
-        require(text.strip(), f"Missing changes for {heading}")
-        product = expected[heading]
+    for product, name in PRODUCT_NAMES.items():
         targets = sorted(b for b in boards if b.split("-")[0] == product)
-        if targets:
-            changes.append(f"### {PRODUCT_NAMES[product]}\n\n{text.strip()}")
+        if targets and product in entries:
+            changes.append(f"### {name}\n\n{entries[product]}")
         for board in targets:
             info = boards[board]
             revision = board.split("-")[1].upper()
-            rows.append(f"| {PRODUCT_NAMES[product]} | {info['model']} | {revision} | {info['fw']} | "
+            rows.append(f"| {name} | {info['model']} | {revision} | {info['fw']} | "
                         f"[BIN]({assets}/{info['file']}) |")
-    notes = [f"## {tags[0]}",
+    notes = [f"## {version}",
              "Match the PCB revision printed on the board. These applications require bootloader v1.",
              "\n".join(rows),
              f"[Verify downloads]({docs}/releases.md#check-a-download) · "
              f"[Install firmware]({docs}/flashing.md#update-only-the-app)",
              "## Changes", *changes]
-    return tags[0], "\n\n".join(notes) + "\n"
+    return version, "\n\n".join(notes) + "\n"
 
 
 def encoded(value):
@@ -186,7 +168,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def build(commit, jobs, kind, tag=None):
+def build(commit, jobs, kind, tag=None, *, dependencies=None):
     # Only the pinned source and ordinary build tools enter the build. Ignore
     # caller Make overrides, local experiments and artifacts from earlier builds.
     env = {"PATH": os.environ["PATH"], "HOME": str(Path.home()), "LC_ALL": "C",
@@ -209,6 +191,9 @@ def build(commit, jobs, kind, tag=None):
         notices = {"LICENSE": (root / "LICENSE").read_bytes(),
                    "THIRD_PARTY_NOTICES.txt": (root / "out/THIRD_PARTY_NOTICES.txt").read_bytes()}
         apps = check_matrix(root, make_env=env)
+        if dependencies is not None:
+            # Keep CI diagnostics outside the release ZIP and its checksums.
+            dependencies.write_bytes(encoded(library_dependencies(root)))
         if kind == "provision":
             return provision_bundle(root, env, commit, compiler, apps, notices)
         return bundle(commit, compiler, apps, notices, release=kind == "release", root=root, tag=tag)
@@ -218,6 +203,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=("candidate", "release", "provision"))
     parser.add_argument("--tag", help="require this release tag in CHANGELOG.md")
+    parser.add_argument("--dependencies", type=Path, help="write compiler library inputs to a separate JSON file")
     parser.add_argument("-j", type=int, default=8, help="parallel build jobs (default 8)")
     args = parser.parse_args()
     if args.j < 1:
@@ -229,7 +215,7 @@ def main():
         require(args.kind == "candidate", "Use a clean checkout for provisioning and releases")
         print("Ignoring local changes. Candidate source is committed HEAD only.", flush=True)
     print(f"Building {args.kind} from {commit}", flush=True)
-    files = build(commit, args.j, args.kind, args.tag)
+    files = build(commit, args.j, args.kind, args.tag, dependencies=args.dependencies)
     path = ROOT / "out" / f"cyclo-firmware-{args.kind}-{commit[:12]}.zip"
     write_zip(path, files)
     print(f"{sha256(path.read_bytes()).hexdigest()}  {path.relative_to(ROOT)}")
