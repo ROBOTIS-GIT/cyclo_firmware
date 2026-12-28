@@ -2,7 +2,7 @@
 import { field } from "./register.js";
 
 export const models = {
-  k1_hat_c5: { model: 213, minFw: 1, fw: 1, registers: {
+  k1_hat_c5: { model: 213, minFw: 1, fw: 2, registers: {
     "Model Number": field(0, 2, false, 0, 65535, 1.0, "1"),
     "Model Information": field(2, 4, false, 0, 4294967295, 1.0, "1"),
     "Firmware Version": field(6, 1, false, 0, 255, 1.0, "1"),

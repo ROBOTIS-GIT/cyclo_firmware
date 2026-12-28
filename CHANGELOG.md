@@ -12,6 +12,18 @@ reported by the individual products at control-table address 6.
 - Keep every supported board in the download table and release manifest.
 - Check product FW versions against the latest published release in CI
   and report which apps and bootloaders use changed shared libraries.
+- Use the firmware version embedded in the application image when calling
+  `BootloaderClient.flash()` without an explicit version.
+
+### K1 HAT C5 (FW2)
+
+- On REV05 and REV07, the chest LEDs alternate between bright and dim at
+  2 Hz for E-stop (red), C5 DYNAMIXEL communication faults (purple),
+  battery faults (yellow) and loss of the Remote 1 signal (magenta).
+- The LEDs blink on and off at 0.5 Hz for BMS communication loss (yellow)
+  and while waiting for the first Remote 1 signal (magenta).
+- A white sweep indicates that the controller is disconnected or has yet
+  to connect. A blue pulse indicates maintenance mode.
 
 ## v1.0.0
 

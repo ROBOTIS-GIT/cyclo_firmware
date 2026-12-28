@@ -306,7 +306,7 @@ export class BootloaderClient {
     await this.command(Instruction.RunApp, new Uint8Array(), 3000);
   }
 
-  async flash(image: Uint8Array, onProgress?: (done: number, total: number) => void, version = 1, expectedBoardId?: string, requiredBaudIndex?: number,
+  async flash(image: Uint8Array, onProgress?: (done: number, total: number) => void, version?: number, expectedBoardId?: string, requiredBaudIndex?: number,
       checks?: {board: Board; allowCharacterization?: boolean; expectEmpty?: boolean; signal?: AbortSignal}): Promise<BootInfo> {
     const info = await this.info();
     if (expectedBoardId != null && info.boardId !== expectedBoardId) {
@@ -338,7 +338,8 @@ export class BootloaderClient {
       assertIcmImuBuildManifestMatchesBoard(imuManifest, info.boardId);
       assertIcmImuManifestFlashPolicy(imuManifest, checks?.allowCharacterization);
     }
-    return this.transferValidatedApp(info, image, version, requiredBaudIndex, onProgress, checks?.signal);
+    return this.transferValidatedApp(info, image, version ?? identity.firmwareVersion,
+      requiredBaudIndex, onProgress, checks?.signal);
   }
 
   private async transferValidatedApp(info: BootInfo, image: Uint8Array, version: number,

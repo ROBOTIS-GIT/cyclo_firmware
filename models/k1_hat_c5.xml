@@ -4,7 +4,7 @@
     <Category Name="Device">
       <Item Address="0" Memory="1" Length="2" Name="Model Number" RW="1" Min="0" Max="65535" Init="213" Multi="0" UI="0" />
       <Item Address="2" Memory="1" Length="4" Name="Model Information" RW="1" Min="0" Max="4294967295" Init="67013" Multi="0" UI="0" />
-      <Item Address="6" Memory="1" Length="1" Name="Firmware Version" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="0" />
+      <Item Address="6" Memory="1" Length="1" Name="Firmware Version" RW="1" Min="0" Max="255" Init="2" Multi="0" UI="0" />
       <Item Address="108" Memory="2" Length="1" Name="App Status" RW="1" Min="0" Max="255" Init="1" Multi="0" UI="8" Label="Ready:-:-:-:-:-:-:-" />
     </Category>
     <Category Name="DYNAMIXEL Bus">

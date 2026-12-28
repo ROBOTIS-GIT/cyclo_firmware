@@ -122,6 +122,30 @@ requested Indirect Data slots are resolved. A slot can refer to addresses
 1–511 or 1472–1863. Zero leaves it unmapped. This lets a mapped read
 include upper registers without permitting recursive mappings.
 
+### Chest LEDs
+
+In automatic mode the [C5 LED service](../products/k1_hat_c5/app/App/Src/services/led_service.c)
+shows the first applicable row. STOP overrides every display mode. The
+[status policy](../products/k1_hat_c5/app/App/Src/services/k1_status_policy.c)
+keeps the one-second display delay for battery overcurrent. Only Remote 1
+(personal) contributes to the radio indications.
+
+| State | Color | Pattern |
+| --- | --- | --- |
+| Physical or Remote 1 STOP | Red | 2 Hz, bright / dim |
+| Battery fault reported by the BMS | Yellow | 2 Hz, bright / dim |
+| Local C5 DYNAMIXEL transport fault | Purple | 2 Hz, bright / dim |
+| Remote 1 signal lost after connection | Magenta | 2 Hz, bright / dim |
+| BMS communication lost | Yellow | 0.5 Hz, on / off |
+| Bootloader entry pending or passthrough pending or active | Blue | 1.4 s breathing cycle |
+| Waiting for the first Remote 1 signal | Magenta | 0.5 Hz, on / off |
+| Waiting for the controller or connection timed out | White | One-way sweep |
+| Normal operation | Cyan | Two pulses every 2 s |
+
+Fast alerts keep the color visible for the entire cycle. All active LEDs
+alternate between 255 and 48 on an 8-bit scale every 250 ms, before the
+brightness setting is applied. Slow alerts turn on for 1 s and off for 1 s.
+
 [Control table](../products/k1_hat_c5/app/App/Inc/dxl/k1_dxl_ct.h) ·
 [Board tests](../products/k1_hat_c5/app/test/)
 

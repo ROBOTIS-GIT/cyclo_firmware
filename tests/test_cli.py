@@ -150,6 +150,9 @@ class Rig(ExitStack):
             self.loader = False
             self.peer.stdin.close()
             assert self.peer.wait(timeout=3) == 0
+            if self.hat:
+                # The simulated C5 reports the new version only after RUN.
+                self.app[6] = firmware_version(self.product)
         return response
 
     def service(self, child):
@@ -245,6 +248,8 @@ class Rig(ExitStack):
         assert report["installed"]["appValid"] and report["reconnected"]["identity"]["id"] == 7
         assert self.packets.count((False, 0x41)) == self.packets.count((False, 0x44)) == 1
         if self.hat:
+            assert report["identity"]["firmwareVersion"] == 1
+            assert report["reconnected"]["identity"]["firmwareVersion"] == firmware_version(self.product)
             assert report["restored"] and self.hub[39] == 1 and self.hub[59] == self.hub[65] == 8
         else:
             assert report["reconnected"]["uid"] == UID.hex()
@@ -320,8 +325,9 @@ def main(c5, imu, h5):
                   "--run", "--app", c5, "--sha256", sha256(Path(c5).read_bytes()).hexdigest()]
         rig.run(*CLI, "flash", *target, "--execute", "--h5-uid", "12" * 12, error="E_ROUTE")
         assert all(hub and op in (1, 2) for hub, op in rig.packets)
+        rig.app[6] = 1  # Start from the first compatible C5 application.
         rig.flash()
-        print("C5 loopback: H5 UID guard, TCP update, restore UDP/6 Mbps, reconnect passed")
+        print("C5 loopback: H5 UID guard, FW1 entry, TCP update, restore UDP/6 Mbps, version readback passed")
     with Rig(c5, hat=True) as rig:
         rig.interrupt_write = True
         doc = rig.run(*CLI, "flash", *target, "--execute", "--from-app", "--h5-uid", UID.hex(), error="E_FLASH")

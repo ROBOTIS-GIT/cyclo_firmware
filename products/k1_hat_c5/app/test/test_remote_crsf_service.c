@@ -427,8 +427,41 @@ static void test_bms_current(void)
   puts("BMS response to signed32/legacy current and CRSF telemetry tests passed");
 }
 
+static void test_led_source(void)
+{
+  remote_crsf_status_t status;
+  uint16_t channels[16];
+  for (unsigned i = 0; i < 16; ++i) channels[i] = 1500u;
+  remote_control_service_init();
+  remote_crsf_service_init();
+
+  /* The status consumed by the chest LEDs follows the personal receiver. */
+  remote_crsf_service_process(50u);
+  rc(REMOTE_CRSF_GROUP, channels, 101u);
+  remote_crsf_service_get_status(101u, &status);
+  assert(status.signal_known && !status.seen_rc);
+  rc(REMOTE_CRSF_PERSONAL, channels, 102u);
+  remote_crsf_service_process(150u);
+  remote_crsf_service_get_status_source(REMOTE_CRSF_GROUP, 202u, &status);
+  assert(status.seen_rc && status.failsafe);
+  remote_crsf_service_get_status(202u, &status);
+  assert(status.seen_rc && !status.failsafe);
+  rc(REMOTE_CRSF_GROUP, channels, 203u);
+  remote_crsf_service_get_status_source(REMOTE_CRSF_GROUP, 203u, &status);
+  assert(status.seen_rc && !status.failsafe);
+  remote_crsf_service_get_status(203u, &status);
+  assert(status.seen_rc && status.failsafe);
+  rc(REMOTE_CRSF_PERSONAL, channels, 204u);
+  remote_crsf_service_get_status(204u, &status);
+  assert(!status.failsafe);
+  puts("Chest LED radio status follows Remote 1 only");
+}
+
 int main(int argc, char **argv)
 {
+  if (argc > 1 && !strcmp(argv[1], "led-source")) {
+    test_led_source(); return 0;
+  }
   if (argc > 1 && !strcmp(argv[1], "bms-version")) {
     test_bms_versions(); return 0;
   }

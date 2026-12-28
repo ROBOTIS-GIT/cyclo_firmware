@@ -87,7 +87,7 @@ Use a v1 loader and the application for the selected PCB. The following
 example validates an extracted, trusted C5 REV07 BIN under `out/download`
 without contacting the board. Set `C5_SHA` and `C5_BIN` to the SHA-256
 and basename from the reviewed manifest. An app package uses a name such as
-`k1_hat_c5-rev07-app-fw1-<commit12>.bin`.
+`k1_hat_c5-rev07-app-fw2-<commit12>.bin`.
 
 ```sh
 ./docker/container.sh device --files out/download -- cyclo-flash-c5 \

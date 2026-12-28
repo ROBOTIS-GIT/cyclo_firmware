@@ -20,7 +20,7 @@ with the files extracted under `out/download`, run
 ```sh
 (cd out/download && sha256sum -c SHA256SUMS)
 python3 tools/verify_firmware.py --require-release out/download/manifest.json \
-    k1_hat_c5-rev05 out/download/k1_hat_c5-rev05-app-fw1-*.bin
+    k1_hat_c5-rev05 out/download/k1_hat_c5-rev05-app-fw2-*.bin
 ```
 
 The second check compares the actual bytes with the selected board's length
@@ -77,24 +77,20 @@ When preparing a release, prepend a new `vMAJOR.MINOR.PATCH` section to
 [CHANGELOG.md](../CHANGELOG.md). Keep releases in descending order. Use
 `### General` once for release-wide changes such as installation instructions
 or build requirements. It has no FW number and can stand alone when no
-product FW changes. For example, the following is a complete release entry.
+product FW changes. List each new or updated product once with its FW
+number. Product notes can stand alone or follow `General` under the same
+tag. For example, a release that includes both can use this format.
 
 ```markdown
 ## v1.0.1
 
 ### General
 
-- Update the installation guide.
-```
+- Report which apps and bootloaders use changed shared libraries in CI.
 
-List each new or updated product once with its FW number. Product notes can
-stand alone or follow `General` under the same tag. For example, if the C5
-also changes, append the following to that entry.
-
-```markdown
 ### K1 HAT C5 (FW2)
 
-- Improve battery status reporting on REV05 and REV07.
+- Update the chest LED patterns on REV05 and REV07.
 ```
 
 Describe user-visible changes and any required update steps. Leave earlier

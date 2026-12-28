@@ -30,7 +30,7 @@ extern uint32_t SystemCoreClock, test_tick, test_dma_clocks, test_gpio_pins, tes
 typedef struct { uint32_t baud_rate, clock_prescaler, word_length, stop_bits, parity,
  direction, hw_flow_ctl, oversampling, one_bit_sampling; } hal_uart_config_t;
 typedef struct { USART_TypeDef *instance; hal_uart_config_t config; } hal_uart_handle_t;
-typedef struct { uint32_t mode, output_type, pull, speed, alternate; } hal_gpio_config_t;
+typedef struct { uint32_t mode, output_type, pull, speed, alternate, init_state; } hal_gpio_config_t;
 #define HAL_OK 0
 #define HAL_UART5 UART5
 #define HAL_GPIOB 1u

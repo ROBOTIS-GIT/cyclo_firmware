@@ -14,7 +14,9 @@
 #define K1_LED_NORMAL_HEARTBEAT_PERIOD_MS 2000u
 #define K1_LED_NORMAL_HEARTBEAT_BASE 80u
 #define K1_LED_MASTER_WAVE_STEP_MS 100u
-#define K1_LED_ESTOP_WAVE_STEP_MS 90u
+#define K1_LED_FAST_HALF_MS 250u
+#define K1_LED_FAST_DIM 48u
+#define K1_LED_SLOW_HALF_MS 1000u
 
 #define NEOPIXEL_DMA_CHANNEL LL_LPDMA1_CH2
 #define NEOPIXEL_DMA_REQUEST LL_LPDMA1_REQUEST_TIM1_UPD
@@ -33,8 +35,15 @@ typedef struct {
   uint8_t b;
 } rgb_t;
 
+typedef enum {
+  ALERT_SLOW,
+  ALERT_FAST,
+} alert_rate_t;
+
 static uint32_t s_pwm_words[NEOPIXEL_WORD_COUNT] __attribute__((aligned(32)));
 static uint32_t s_last_frame_ms;
+static uint32_t s_frame_delay_ms;
+static uint32_t s_estop_entered_ms;
 static uint8_t s_active_count = K1_LED_COUNT_MAX;
 static uint8_t s_mode = K1_LED_MODE_STATUS_AUTO;
 static uint8_t s_brightness = 255u;
@@ -84,17 +93,6 @@ static uint8_t breathe(uint32_t now_ms,
                    (((uint16_t)(max_value - min_value) * level) / half));
 }
 
-static uint8_t blink(uint32_t now_ms, uint16_t period_ms, uint16_t on_ms)
-{
-  return (uint8_t)((now_ms % period_ms) < on_ms);
-}
-
-static uint8_t double_blink(uint32_t now_ms)
-{
-  const uint16_t phase = (uint16_t)(now_ms % 1000u);
-  return (uint8_t)((phase < 90u) || ((phase >= 190u) && (phase < 280u)));
-}
-
 static uint8_t pulse_scale(uint16_t phase,
                            uint16_t start,
                            uint16_t rise_ms,
@@ -132,12 +130,22 @@ static rgb_t color_scaled(uint8_t r, uint8_t g, uint8_t b, uint8_t scale)
   return color;
 }
 
-static uint8_t triple_blink(uint32_t elapsed_ms)
+static rgb_t alert_color(uint32_t elapsed_ms, alert_rate_t rate, rgb_t color)
 {
-  const uint16_t phase = (uint16_t)(elapsed_ms % 1000u);
-  return (uint8_t)((phase < 100u) ||
-                   ((phase >= 180u) && (phase < 280u)) ||
-                   ((phase >= 360u) && (phase < 460u)));
+  const uint32_t half_ms = rate == ALERT_FAST ? K1_LED_FAST_HALF_MS : K1_LED_SLOW_HALF_MS;
+  const uint32_t phase = elapsed_ms % (2u * half_ms);
+  const uint32_t next_edge = phase < half_ms ? half_ms : 2u * half_ms;
+
+  /* A 250 ms half-cycle falls between regular 40 ms refreshes. Wake at
+   * the edge even if the last frame was sent early after a status update. */
+  if (next_edge - phase < s_frame_delay_ms) {
+    s_frame_delay_ms = next_edge - phase;
+  }
+  if (phase < half_ms) {
+    return color;
+  }
+  /* Keep the hue visible through both halves of fast alerts. */
+  return color_scaled(color.r, color.g, color.b, rate == ALERT_FAST ? K1_LED_FAST_DIM : 0u);
 }
 
 static rgb_t normal_heartbeat_color(uint32_t elapsed_ms)
@@ -168,72 +176,35 @@ static rgb_t master_timeout_color(uint32_t elapsed_ms, uint8_t index)
     (uint8_t)((elapsed_ms / K1_LED_MASTER_WAVE_STEP_MS) % count);
   const uint8_t distance = (uint8_t)((index + count - head) % count);
 
-  return color_scaled(255u, 120u, 0u, tail_scale[distance]);
-}
-
-static rgb_t estop_color(uint32_t elapsed_ms, uint8_t index)
-{
-  static const uint8_t tail_scale[K1_LED_COUNT_MAX] = {
-    255u, 220u, 185u, 150u, 118u, 90u, 65u,
-    44u, 28u, 16u, 8u, 4u, 1u, 0u,
-  };
-  const uint8_t count = sanitize_count(s_active_count);
-  const uint8_t head =
-    (uint8_t)((elapsed_ms / K1_LED_ESTOP_WAVE_STEP_MS) % count);
-  const uint8_t distance = (uint8_t)((index + count - head) % count);
-
-  return color_scaled(255u, 0u, 0u, tail_scale[distance]);
-}
-
-static rgb_t status_color(uint32_t elapsed_ms, uint8_t state)
-{
-  switch (state) {
-  case K1_SYSTEM_STATUS_BMS_FAULT:
-    return color_scaled(255u, 255u, 0u,
-                        (elapsed_ms % 1000u) < 700u ? 255u : 80u);
-  case K1_SYSTEM_STATUS_BMS_COMM_ERROR:
-    return triple_blink(elapsed_ms) ?
-             (rgb_t){ 255u, 255u, 0u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_FAULT:
-    return triple_blink(elapsed_ms) ?
-             (rgb_t){ 0u, 255u, 255u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_BOOTLOADER_PENDING:
-    return blink(elapsed_ms, 160u, 80u) ?
-             (rgb_t){ 255u, 255u, 255u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_PASSTHROUGH_PENDING:
-    return blink(elapsed_ms, 180u, 90u) ?
-             (rgb_t){ 255u, 255u, 255u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_PASSTHROUGH_ACTIVE:
-    return color_scaled(255u, 255u, 255u,
-                        breathe(elapsed_ms, 1400u, 24u, 255u));
-  case K1_SYSTEM_STATUS_ELRS_FAILSAFE:
-    return double_blink(elapsed_ms) ?
-             (rgb_t){ 255u, 255u, 0u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_MASTER_TIMEOUT:
-    return (rgb_t){ 255u, 120u, 0u };
-  case K1_SYSTEM_STATUS_ELRS_NO_SIGNAL:
-    return blink(elapsed_ms, 1000u, 300u) ?
-             (rgb_t){ 255u, 255u, 0u } :
-             (rgb_t){ 0u, 0u, 0u };
-  case K1_SYSTEM_STATUS_NORMAL:
-  default:
-    return normal_heartbeat_color(elapsed_ms);
-  }
+  return color_scaled(255u, 255u, 255u, tail_scale[distance]);
 }
 
 static rgb_t status_pixel_color(uint32_t elapsed_ms,
                                 uint8_t state,
                                 uint8_t index)
 {
-  if (state == K1_SYSTEM_STATUS_MASTER_TIMEOUT) {
+  switch (state) {
+  case K1_SYSTEM_STATUS_BMS_FAULT:
+    return alert_color(elapsed_ms, ALERT_FAST, (rgb_t){ 255u, 255u, 0u });
+  case K1_SYSTEM_STATUS_BMS_COMM_ERROR:
+    return alert_color(elapsed_ms, ALERT_SLOW, (rgb_t){ 255u, 255u, 0u });
+  case K1_SYSTEM_STATUS_FAULT:
+    return alert_color(elapsed_ms, ALERT_FAST, (rgb_t){ 128u, 0u, 255u });
+  case K1_SYSTEM_STATUS_BOOTLOADER_PENDING:
+  case K1_SYSTEM_STATUS_PASSTHROUGH_PENDING:
+  case K1_SYSTEM_STATUS_PASSTHROUGH_ACTIVE:
+    return color_scaled(0u, 0u, 255u,
+                        breathe(elapsed_ms, 1400u, 24u, 255u));
+  case K1_SYSTEM_STATUS_ELRS_FAILSAFE:
+    return alert_color(elapsed_ms, ALERT_FAST, (rgb_t){ 255u, 0u, 255u });
+  case K1_SYSTEM_STATUS_MASTER_TIMEOUT:
     return master_timeout_color(elapsed_ms, index);
+  case K1_SYSTEM_STATUS_ELRS_NO_SIGNAL:
+    return alert_color(elapsed_ms, ALERT_SLOW, (rgb_t){ 255u, 0u, 255u });
+  case K1_SYSTEM_STATUS_NORMAL:
+  default:
+    return normal_heartbeat_color(elapsed_ms);
   }
-  return status_color(elapsed_ms, state);
 }
 
 static uint8_t is_critical_status(uint8_t state)
@@ -247,11 +218,10 @@ static uint8_t is_critical_status(uint8_t state)
                    (state == K1_SYSTEM_STATUS_ELRS_FAILSAFE));
 }
 
-static rgb_t pixel_color(uint32_t now_ms, uint32_t status_elapsed_ms, uint8_t index)
+static rgb_t pixel_color(uint32_t status_elapsed_ms, uint8_t index)
 {
-
   if (s_estop_active) {
-    return estop_color(now_ms, index);
+    return alert_color(status_elapsed_ms, ALERT_FAST, (rgb_t){ 255u, 0u, 0u });
   }
 
   if ((s_mode == K1_LED_MODE_OFF) &&
@@ -318,14 +288,17 @@ static uint32_t scaled_grb(rgb_t color, uint8_t brightness)
 static void build_frame(uint32_t now_ms)
 {
   uint32_t grb[K1_LED_COUNT_MAX];
-  const uint32_t elapsed = k1_status_display_elapsed_ms(&s_status_display, now_ms);
+  const uint32_t elapsed = s_estop_active ? now_ms - s_estop_entered_ms :
+                           k1_status_display_elapsed_ms(&s_status_display, now_ms);
   const uint8_t brightness =
     k1_status_policy_brightness(s_system_state, s_estop_active, s_brightness);
-  /* The stop and master-timeout waves depend on pixel position. */
-  const uint8_t distinct = (s_estop_active || s_system_state == K1_SYSTEM_STATUS_MASTER_TIMEOUT)
-                           ? s_active_count : 1u;
+  /* Only the master-timeout wave depends on pixel position. */
+  const uint8_t distinct =
+    (!s_estop_active && s_system_state == K1_SYSTEM_STATUS_MASTER_TIMEOUT)
+      ? s_active_count : 1u;
+  s_frame_delay_ms = K1_LED_FRAME_PERIOD_MS;
   for (uint8_t i = 0u; i < distinct; ++i) {
-    grb[i] = scaled_grb(pixel_color(now_ms, elapsed, i), brightness);
+    grb[i] = scaled_grb(pixel_color(elapsed, i), brightness);
   }
 
   for (uint8_t i = 0u; i < K1_LED_COUNT_MAX; ++i) {
@@ -498,7 +471,10 @@ void led_service_process(uint32_t now_ms)
     return;
   }
 
-  if (!s_dirty && ((uint32_t)(now_ms - s_last_frame_ms) < K1_LED_FRAME_PERIOD_MS)) {
+  if (s_dirty) {
+    /* app_run samples now_ms before the status and STOP setters. */
+    now_ms = HAL_GetTick();
+  } else if ((uint32_t)(now_ms - s_last_frame_ms) < s_frame_delay_ms) {
     return;
   }
 
@@ -589,6 +565,9 @@ void led_service_set_estop_active(uint8_t active)
   active = active ? 1u : 0u;
   if (s_estop_active != active) {
     s_estop_active = active;
+    if (active) {
+      s_estop_entered_ms = HAL_GetTick();
+    }
     request_frame();
   }
 }

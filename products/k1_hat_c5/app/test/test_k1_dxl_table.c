@@ -693,7 +693,7 @@ int main(void)
   test_read_view_resolves_only_requested_slots();
   test_missing_bms_retry_does_not_claim_recovery();
   assert(K1_HAT_BOARD_REVISION == 5u || K1_HAT_BOARD_REVISION == 7u);
-  assert(K1_FIRMWARE_VERSION == 1u);
+  assert(K1_FIRMWARE_VERSION == 2u);
   test_remote2_passthrough_target();
   k1_dxl_table_init(1, 144);
   assert(k1_dxl_table_size() == 1864u);
