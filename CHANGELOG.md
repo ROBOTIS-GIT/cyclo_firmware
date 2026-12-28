@@ -3,7 +3,17 @@
 The release tag identifies a distribution. FW numbers are the values
 reported by the individual products at control-table address 6.
 
-## v1.0.2
+## v1.0.1
+
+### General
+
+- List only new or updated products in the changelog. Use `General` for
+  release-wide changes, including releases with no product FW changes.
+- Keep every supported board in the download table and release manifest.
+- Check product FW versions against the latest published release in CI
+  and report which apps and bootloaders use changed shared libraries.
+- Use the firmware version embedded in the application image when calling
+  `BootloaderClient.flash()` without an explicit version.
 
 ### K1 HAT C5 (FW2)
 
@@ -14,16 +24,6 @@ reported by the individual products at control-table address 6.
   and while waiting for the first Remote 1 signal (magenta).
 - A white sweep indicates that the controller is disconnected or has yet
   to connect. A blue pulse indicates maintenance mode.
-
-## v1.0.1
-
-### General
-
-- List only new or updated products in the changelog. Use `General` for
-  release-wide changes, including releases with no product FW changes.
-- Keep every supported board in the download table and release manifest.
-- Check product FW versions against the latest published release in CI
-  and report which apps and bootloaders use changed shared libraries.
 
 ## v1.0.0
 

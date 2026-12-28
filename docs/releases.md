@@ -77,7 +77,9 @@ When preparing a release, prepend a new `vMAJOR.MINOR.PATCH` section to
 [CHANGELOG.md](../CHANGELOG.md). Keep releases in descending order. Use
 `### General` once for release-wide changes such as installation instructions
 or build requirements. It has no FW number and can stand alone when no
-product FW changes. For example, the following is a complete release entry.
+product FW changes. List each new or updated product once with its FW
+number. Product notes can stand alone or follow `General` under the same
+tag. For example, a release that includes both can use this format.
 
 ```markdown
 ## v1.0.1
@@ -85,14 +87,6 @@ product FW changes. For example, the following is a complete release entry.
 ### General
 
 - Report which apps and bootloaders use changed shared libraries in CI.
-```
-
-List each new or updated product once with its FW number. Product notes can
-stand alone or follow `General` under the same tag. When the C5 update ships
-in a later release, add a new section above the previous release.
-
-```markdown
-## v1.0.2
 
 ### K1 HAT C5 (FW2)
 
@@ -153,7 +147,7 @@ run the following before drafting a new release. Substitute the actual new
 tag from the top of the changelog.
 
 ```sh
-python3 tools/check_changelog.py --published out/download/manifest.json --tag v1.0.2
+python3 tools/check_changelog.py --published out/download/manifest.json --tag v1.0.1
 ```
 
 ### Shared library impact
@@ -193,7 +187,7 @@ In **Actions → Release → Run workflow**, select `main` and enter the tag
 from the newest changelog entry. For example, from the repository root run
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v1.0.2
+gh workflow run release.yml --ref main -f tag=v1.0.1
 ```
 
 The workflow rebuilds the selected commit and runs the automated checks.
