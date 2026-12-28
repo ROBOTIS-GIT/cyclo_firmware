@@ -55,6 +55,7 @@ class ChangelogTest(unittest.TestCase):
         self.changelog = POWER_CHANGE + BASE
         self.published = {
             "schema": 1, "kind": "release", "role": "product-application", "tag": "v1.0.0",
+            "commit": COMMIT,
             "boards": {board: {"fw": 1} for board in
                        ("k1_hat_h5-rev05", "k1_hat_h5-rev07", C5, "k1_hat_c5-rev07", IMU)},
         }
@@ -166,6 +167,17 @@ class ChangelogTest(unittest.TestCase):
         self.check(BASE, published=self.published)
         with self.assertRaisesRegex(SystemExit, "already been published"):
             self.check(BASE, tag="v1.0.0", published=self.published)
+
+    def test_published_commit_and_pcb_identity(self):
+        for commit in (None, "0" * 40, "x" * 40, COMMIT[:12]):
+            with self.subTest(commit=commit), self.assertRaisesRegex(SystemExit, "invalid published commit"):
+                self.check(self.changelog, published={**self.published, "commit": commit})
+        boards = self.published["boards"].copy()
+        del boards["k1_hat_h5-rev07"]
+        self.check(self.changelog, published={**self.published, "boards": boards})
+        for board in ("k1_hat_h5-bogus", "cyclo_imu_h5-rev05"):
+            with self.subTest(board=board), self.assertRaisesRegex(SystemExit, "invalid published board"):
+                self.check(self.changelog, published={**self.published, "boards": {**boards, board: {"fw": 1}}})
 
     def test_ci_rejects_a_modified_baseline_or_broken_manifest(self):
         # Editing a historical entry cannot disguise a missing version bump in the latest entry.

@@ -69,6 +69,10 @@ class ImpactTest(unittest.TestCase):
                  "libs/dxl_slave/test/test.c", "libs/dxl_slave/examples/servo.c"]
         self.assertEqual(impact.affected_targets(paths, self.inputs), {})
 
+    def test_product_build_edits_need_manual_review(self):
+        lines, _ = impact.report(BASE, ["products/k1_hat_c5/app/CMakeLists.txt"], self.inputs, PUBLISHED)
+        self.assertIn("Product build files changed", "\n".join(lines))
+
     def test_deletions_source_lists_and_unmapped_libraries_are_explicit(self):
         for path in ("src/removed.c", "sources.txt"):
             impact_map = impact.affected_targets(["libs/dxl_slave/" + path], self.inputs)

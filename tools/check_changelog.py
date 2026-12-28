@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 
-from check_images import APPLICATIONS, ROOT, firmware_version, require
+from check_images import APPLICATIONS, HAT_REVISIONS, IMU_REVISION, ROOT, firmware_version, require
 
 PRODUCT_NAMES = {"k1_hat_h5": "K1 HAT H5", "k1_hat_c5": "K1 HAT C5", "cyclo_imu_h5": "CYCLO IMU H5"}
 GENERAL = "General"
@@ -25,10 +25,14 @@ def published_versions(manifest):
     boards = manifest.get("boards")
     require(isinstance(tag, str) and TAG.fullmatch(tag), "Invalid published release tag")
     require(isinstance(boards, dict) and boards, f"{tag}: missing published boards")
+    commit = manifest.get("commit")
+    require(isinstance(commit, str) and re.fullmatch(r"[a-f0-9]{40}", commit) and commit != "0" * 40,
+            f"{tag}: invalid published commit")
     versions = {}
     for board, info in boards.items():
         product, _, rev = board.partition("-")
-        require(product in PRODUCT_NAMES and rev and isinstance(info, dict),
+        revisions = (IMU_REVISION,) if product == "cyclo_imu_h5" else HAT_REVISIONS
+        require(product in PRODUCT_NAMES and rev in revisions and isinstance(info, dict),
                 f"{tag}: invalid published board {board}")
         fw = info.get("fw")
         require(type(fw) is int and 1 <= fw <= 255, f"{tag}: invalid FW for {board}")

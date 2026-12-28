@@ -16,13 +16,23 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
+        MODE: ${{ inputs.mode }}
       run: |
+        unavailable() {
+          if [[ "$MODE" != candidate ]]; then
+            echo "::error::Cannot $1 for release validation."
+            exit 1
+          fi
+          echo "::warning::Cannot $1. Skipping published FW comparison for this candidate."
+          exit 0
+        }
         previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
-          --json tagName --jq '.[0].tagName // empty')
+          --json tagName --jq '.[0].tagName // empty') || unavailable 'list published releases'
         if [[ -n "$previous" ]]; then
           [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected release tag"; exit 1; }
           manifest="$RUNNER_TEMP/previous-release.json"
-          gh release download "$previous" --pattern manifest.json --output "$manifest"
+          gh release download "$previous" --pattern manifest.json --output "$manifest" \
+            || unavailable "download manifest.json for $previous"
           jq -e --arg tag "$previous" '.tag == $tag' "$manifest" >/dev/null
           echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
         fi

@@ -141,8 +141,10 @@ It checks the historical FW numbers at that tag and requires the newest
 section to list every product with a new or increased FW since publication.
 A candidate can rebuild the current release. Every new release needs a
 new tag, including a General-only release. A repository with no
-published release uses the local check. A failed lookup or an invalid or
-missing published manifest stops the build.
+published release uses the local check. If the release list or manifest cannot be
+downloaded, candidate builds warn and continue with local checks. Release
+builds stop. A downloaded manifest with an invalid commit, unknown PCB or
+inconsistent FW values fails both builds.
 
 To repeat that check with a trusted copy of the last published manifest,
 run the following before drafting a new release. Substitute the actual new
@@ -165,7 +167,9 @@ The report matches changes under `libs/` to compiler dependency files from
 the clean build, grouping PCB revisions by product. It lists applications
 and bootloaders separately and compares application FW numbers with the
 published manifest. For example, `dxl_slave.c` is used by all three apps.
-A removed file or changed source list can only give a library-level estimate.
+The report uses the current build only. A library-level estimate for a
+deleted file can miss products that stopped using the library. Review
+changes to product build files for added or removed dependencies.
 Check unmapped changes manually. Edits confined to documentation, examples
 and host tests do not trigger product notices.
 

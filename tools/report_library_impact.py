@@ -40,7 +40,9 @@ def changed_files(base, published, root=ROOT):
         if not isinstance(ref, str) or not re.fullmatch(r"[a-f0-9]{40}", ref) or ref == "0" * 40:
             continue
         result = subprocess.run(
-            ["git", "diff", "--name-only", "--no-renames", "-z", ref, "HEAD", "--", "libs/"],
+            ["git", "diff", "--name-only", "--no-renames", "-z", ref, "HEAD", "--", "libs/",
+             ":(glob)products/**/Makefile", ":(glob)products/**/*.mk", ":(glob)products/**/CMakeLists.txt",
+             ":(glob)products/**/*.cmake"],
             cwd=root, capture_output=True)
         if result.returncode == 0:
             return ref, [os.fsdecode(p) for p in result.stdout.split(b"\0") if p]
@@ -77,16 +79,19 @@ def report(base, changed, inputs, published, root=ROOT):
         message = "No comparison commit available. Review library changes manually."
         return lines + [message], [message]
     lines.append(f"Compared with `{base[:12]}`. Review behavior before deciding on FW bumps.")
+    if any(path.startswith("products/") for path in changed):
+        lines.append("Product build files changed. Review added or removed library dependencies manually.")
     missing = [target for target, files in inputs.items() if not files]
     if missing:
         lines.append("Missing dependency data for " + ", ".join(missing) + ". Review manually.")
     libraries = affected_targets(changed, inputs)
     if not libraries:
-        return lines + ["", "No firmware library changes detected."], []
+        return lines + ["", "No reportable files changed under `libs/`."], []
     previous = {}
     if published:
         tag, previous = published_versions(published)
         lines.append(f"Application FW comparisons use {tag}.")
+    lines.append("Matches use the current build only. Removed dependencies may be absent.")
     lines += ["", "| Library | Applications | Bootloaders | Match |", "| --- | --- | --- | --- |"]
     notices = []
     for lib, (targets, indirect) in sorted(libraries.items()):
