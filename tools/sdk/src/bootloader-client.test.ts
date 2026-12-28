@@ -10,6 +10,7 @@ import {
   RESERVED_BOOTLOADER,
   buildPacket,
   parsePacket,
+  readU32LE,
   writeU16LE,
   writeU32LE,
 } from "./protocol.js";
@@ -127,8 +128,11 @@ for (const [boardId, imageId, maximum, advertised, expected] of [
   for (let i = 0; i < count + 3; ++i)
     session.packets.push(buildPacket(1, Instruction.Status, Uint8Array.of(0), RESERVED_BOOTLOADER, {byteStuff: false}));
   await new BootloaderClient(session as unknown as PacketSession,
-    new FakeDxl(models[boardId]) as unknown as DynamixelClient).flash(image, undefined, appModels[boardId].fw);
+    new FakeDxl(models[boardId]) as unknown as DynamixelClient).flash(image);
   const writes = session.writes.map(packet => parsePacket(packet));
+  const begin = writes.find(packet => packet.instruction === Instruction.Begin);
+  assert.ok(begin);
+  assert.equal(readU32LE(begin.params, 8), appModels[boardId].fw, imageId);
   const data = writes.filter(packet => packet.instruction === Instruction.Write);
   assert.equal(data.length, count);
   data.forEach((packet, index) => {
@@ -178,6 +182,7 @@ for (const [requested, hz] of [9600, 57600, 115200, 1000000, 2000000, 3000000, 4
       } else if (instruction === Instruction.Begin) {
         assert.equal(localRate, hz);
         assert.equal(params.length, requested === 2 ? 24 : 28);
+        assert.equal(readU32LE(params, 8), 0, "preserve an explicit version");
         assert.deepEqual(params.slice(-12), uid);
         if (requested !== 2) assert.equal(new DataView(params.buffer, params.byteOffset).getUint32(12, true), proof);
         erase++;
