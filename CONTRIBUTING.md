@@ -15,6 +15,13 @@ security issues.
 
 ## Verify a change
 
+Follow the [release rules](docs/releases.md#versioning) and run
+`python3 tools/check_changelog.py`. Use `### General` for release-wide
+changes. It can stand alone when no product FW changes. List each new
+product or FW increase under its own product heading.
+For library edits, review the [affected apps and bootloaders](docs/releases.md#shared-library-impact)
+in the CI summary before deciding which product versions to increment.
+
 Start with the [build instructions](README.md#build). Before submitting a
 change, run the following on a clean checkout.
 

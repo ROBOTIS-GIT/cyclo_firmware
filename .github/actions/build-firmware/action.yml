@@ -10,6 +10,42 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Read the last published application manifest
+      id: baseline
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        MODE: ${{ inputs.mode }}
+      run: |
+        unavailable() {
+          if [[ "$MODE" != candidate ]]; then
+            echo "::error::Cannot $1 for release validation."
+            exit 1
+          fi
+          echo "::warning::Cannot $1. Skipping published FW comparison for this candidate."
+          exit 0
+        }
+        previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 \
+          --json tagName --jq '.[0].tagName // empty') || unavailable 'list published releases'
+        if [[ -n "$previous" ]]; then
+          [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected release tag"; exit 1; }
+          manifest="$RUNNER_TEMP/previous-release.json"
+          gh release download "$previous" --pattern manifest.json --output "$manifest" \
+            || unavailable "download manifest.json for $previous"
+          jq -e --arg tag "$previous" '.tag == $tag' "$manifest" >/dev/null
+          echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Validate General notes and product firmware versions
+      shell: bash
+      env:
+        PUBLISHED: ${{ steps.baseline.outputs.manifest }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        args=()
+        if [[ -n "$PUBLISHED" ]]; then args+=(--published "$PUBLISHED"); fi
+        if [[ -n "$TAG" ]]; then args+=(--tag "$TAG"); fi
+        python3 tools/check_changelog.py "${args[@]}"
     - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
       with:
         node-version: 22
@@ -27,7 +63,7 @@ runs:
     - name: Build candidate
       if: inputs.mode == 'candidate'
       shell: bash
-      run: python3 tools/package_firmware.py candidate -j 4
+      run: python3 tools/package_firmware.py candidate -j 4 --dependencies "$RUNNER_TEMP/library-inputs.json"
     - name: Build release applications
       if: inputs.mode == 'release'
       env:
@@ -36,7 +72,16 @@ runs:
       run: |
         [[ "$GITHUB_REF" == refs/heads/main ]] || { echo 'Select main'; exit 1; }
         [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
-        python3 tools/package_firmware.py release -j 4 --tag "$TAG"
+        python3 tools/package_firmware.py release -j 4 --tag "$TAG" \
+          --dependencies "$RUNNER_TEMP/library-inputs.json"
+    - name: Report shared library impact
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        PUBLISHED: ${{ steps.baseline.outputs.manifest }}
+      run: |
+        python3 tools/report_library_impact.py "$RUNNER_TEMP/library-inputs.json" \
+          --base "$BASE" --published "$PUBLISHED"
     - shell: bash
       run: make -j4 profiles
     - shell: bash

@@ -73,13 +73,41 @@ The device reports its own one-byte application FW at address 6. HAT REV05
 and REV07 share a number per processor. Bootloader and wire protocol versions
 are independent.
 
-Before packaging, prepend a section to [CHANGELOG.md](../CHANGELOG.md) using
-the existing headings. Use a new `vMAJOR.MINOR.PATCH` in descending order.
-Increment the FW only for products whose firmware changed. For unchanged
-products keep the previous number and write `No changes.` under the heading.
-Describe user-visible changes and any required update steps.
+When preparing a release, prepend a new `vMAJOR.MINOR.PATCH` section to
+[CHANGELOG.md](../CHANGELOG.md). Keep releases in descending order. Use
+`### General` once for release-wide changes such as installation instructions
+or build requirements. It has no FW number and can stand alone when no
+product FW changes. For example, the following is a complete release entry.
 
-Set the FW number in the product header and update the corresponding model XML.
+```markdown
+## v1.0.1
+
+### General
+
+- Update the installation guide.
+```
+
+List each new or updated product once with its FW number. Product notes can
+stand alone or follow `General` under the same tag. For example, if the C5
+also changes, append the following to that entry.
+
+```markdown
+### K1 HAT C5 (FW2)
+
+- Improve battery status reporting on REV05 and REV07.
+```
+
+Describe user-visible changes and any required update steps. Leave earlier
+releases in place. An omitted product keeps its last recorded FW, even
+across several releases. The first release lists all products. Older full
+lists with `No changes.` for unchanged products still work.
+
+Every packaged PCB remains in the download table and manifest. Release
+notes show `General` first when present, then the products that changed.
+For a General-only release, leave product FW headers and model versions
+unchanged.
+
+For a product change, set the FW in its header and update the model XML.
 [Image checks](../tools/check_images.py) and packaging read the version from the
 header in the build source. Use a decimal integer from 1 to 255.
 
@@ -93,17 +121,69 @@ Run `make models` after XML edits. XML address 6 holds the target FW. Keep `Mini
 at the oldest version whose identity, UID and update entry are compatible.
 Raise it when those operations change. Only entry into the bootloader
 accepts this range. The new application must report the target FW after
-restart. Packaging checks the newest headings against the expected FW numbers
-and verifies the compiled identities and model files. The maintainer decides
-which products need a version bump.
+restart. The maintainer decides which products need a version bump.
+Packaging compares the recorded versions with the headers and verifies
+the compiled identities and model files.
+
+### Check the changelog
+
+Run `python3 tools/check_changelog.py` to check local edits without building
+firmware or contacting GitHub. It rejects missing descriptions, unknown
+or duplicate products, FW decreases and mismatches with product headers.
+Each release needs a description under `General` or a product heading.
+An empty, duplicate or versioned `General` section fails validation, as
+does a `General` section containing only `No changes.`. Every new product or
+FW increase still needs its own product entry.
+
+On pushes, pull requests and manual releases, the build action also reads
+`manifest.json` from the latest published, non-prerelease GitHub release.
+It checks the historical FW numbers at that tag and requires the newest
+section to list every product with a new or increased FW since publication.
+A candidate can rebuild the current release. Every new release needs a
+new tag, including a General-only release. A repository with no
+published release uses the local check. If the release list or manifest cannot be
+downloaded, candidate builds warn and continue with local checks. Release
+builds stop. A downloaded manifest with an invalid commit, unknown PCB or
+inconsistent FW values fails both builds.
+
+To repeat that check with a trusted copy of the last published manifest,
+run the following before drafting a new release. Substitute the actual new
+tag from the top of the changelog.
+
+```sh
+python3 tools/check_changelog.py --published out/download/manifest.json --tag v1.0.1
+```
+
+### Shared library impact
+
+After a successful package build, the Firmware and Release workflows show
+**Shared library impact** in the job summary and add a notice per changed
+library. Pull requests compare the tested merge with the PR base. Pushes
+compare with the previous tip. New branches, unavailable push commits and
+manual releases use the last published commit when available. The summary
+identifies the comparison commit or reports that manual review is needed.
+
+The report matches changes under `libs/` to compiler dependency files from
+the clean build, grouping PCB revisions by product. It lists applications
+and bootloaders separately and compares application FW numbers with the
+published manifest. For example, `dxl_slave.c` is used by all three apps.
+The report uses the current build only. A library-level estimate for a
+deleted file can miss products that stopped using the library. Review
+changes to product build files for added or removed dependencies.
+Check unmapped changes manually. Edits confined to documentation, examples
+and host tests do not trigger product notices.
+
+Review the behavior of each listed product before updating its FW and
+changelog. The report is advisory. All boards still build and the dependency
+report stays outside the firmware ZIP.
 
 ## Prepare a release
 
 Run `make release` from a clean checkout to build
 `out/cyclo-firmware-release-<commit>.zip` for all five board configurations.
-The ZIP includes the release tag in the manifest and the download table and
-product changes in `RELEASE_NOTES.md`. Local packaging does not create a tag
-or publish a release.
+The ZIP includes the release tag in the manifest and the download table,
+general notes and product changes in `RELEASE_NOTES.md`. Local packaging
+does not create a tag or publish a release.
 
 ## Draft a GitHub release
 
@@ -111,7 +191,7 @@ In **Actions → Release → Run workflow**, select `main` and enter the tag
 from the newest changelog entry. For example, from the repository root run
 
 ```sh
-gh workflow run release.yml --ref main -f tag=v1.0.0
+gh workflow run release.yml --ref main -f tag=v1.0.1
 ```
 
 The workflow rebuilds the selected commit and runs the automated checks.

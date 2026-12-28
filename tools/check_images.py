@@ -108,6 +108,9 @@ APPLICATIONS = {
 }
 
 
+HAT_REVISIONS = ("rev05", "rev07")
+IMU_REVISION = "rev07"
+
 VERSION_HEADERS = {
     "k1_hat_h5": ("Core/Inc/hub_settings.h", "FW_VER"),
     "k1_hat_c5": ("App/Inc/dxl/k1_dxl_ct.h", "K1_FIRMWARE_VERSION"),
@@ -140,7 +143,7 @@ def check_hat(root, product, *, make_env=None):
     apps = {}
     normalized = []
     boots = []
-    for rev in ("rev05", "rev07"):
+    for rev in HAT_REVISIONS:
         boots.append(load(root, product, rev, "bootloader", make_env=make_env))
         app = load(root, product, rev, "app", make_env=make_env)
         pos = check_identity(product, rev, app, root)
@@ -199,13 +202,13 @@ def check_matrix(root=ROOT, *, make_env=None):
         check_model(root, product)
     apps = check_hat(root, "k1_hat_h5", make_env=make_env)
     apps.update(check_hat(root, "k1_hat_c5", make_env=make_env))
-    load(root, "cyclo_imu_h5", "rev07", "bootloader", make_env=make_env)
-    imu = load(root, "cyclo_imu_h5", "rev07", "app", make_env=make_env)
-    check_identity("cyclo_imu_h5", "rev07", imu, root)
+    load(root, "cyclo_imu_h5", IMU_REVISION, "bootloader", make_env=make_env)
+    imu = load(root, "cyclo_imu_h5", IMU_REVISION, "app", make_env=make_env)
+    check_identity("cyclo_imu_h5", IMU_REVISION, imu, root)
     meta = imu_manifest(imu)
     require(meta["qualification_marking"] == "PRODUCTION" and not meta["flags"] & (1 << 6),
             "expected production IMU metadata")
-    apps["cyclo_imu_h5-rev07"] = imu
+    apps[f"cyclo_imu_h5-{IMU_REVISION}"] = imu
     return apps
 
 
@@ -218,7 +221,7 @@ if __name__ == "__main__":
         for product, path in zip(PROFILE_SYMBOLS, args.profiles, strict=True):
             image = path.read_bytes()
             check_application(product, path, image, profiling=True)
-            check_identity(product, "rev07" if product == "cyclo_imu_h5" else "rev05", image)
+            check_identity(product, IMU_REVISION if product == "cyclo_imu_h5" else HAT_REVISIONS[0], image)
             if product == "cyclo_imu_h5":
                 meta = imu_manifest(image)
                 require(meta["qualification_marking"] == "PROFILE" and meta["flags"] & (1 << 6),
