@@ -74,13 +74,24 @@ and REV07 share a number per processor. Bootloader and wire protocol versions
 are independent.
 
 When preparing a release, prepend a new `vMAJOR.MINOR.PATCH` section to
-[CHANGELOG.md](../CHANGELOG.md). Keep releases in descending order. List
-only products with a new or increased FW number, once per product. For
-example, if only the C5 changes, the entire new section can be
+[CHANGELOG.md](../CHANGELOG.md). Keep releases in descending order. Use
+`### General` once for release-wide changes such as installation instructions
+or build requirements. It has no FW number and can stand alone when no
+product FW changes. For example, the following is a complete release entry.
 
 ```markdown
 ## v1.0.1
 
+### General
+
+- Update the installation guide.
+```
+
+List each new or updated product once with its FW number. Product notes can
+stand alone or follow `General` under the same tag. For example, if the C5
+also changes, append the following to that entry.
+
+```markdown
 ### K1 HAT C5 (FW2)
 
 - Improve battery status reporting on REV05 and REV07.
@@ -88,14 +99,15 @@ example, if only the C5 changes, the entire new section can be
 
 Describe user-visible changes and any required update steps. Leave earlier
 releases in place. An omitted product keeps its last recorded FW, even
-across several releases. The first release lists all products. A new
-product needs a description when it first appears. Older full lists with
-`No changes.` for unchanged products still work.
+across several releases. The first release lists all products. Older full
+lists with `No changes.` for unchanged products still work.
 
-Every packaged PCB remains in the release download table and the manifest.
-Only the **Changes** section is limited to the products that changed.
+Every packaged PCB remains in the download table and manifest. Release
+notes show `General` first when present, then the products that changed.
+For a General-only release, leave product FW headers and model versions
+unchanged.
 
-Set the FW number in the product header and update the corresponding model XML.
+For a product change, set the FW in its header and update the model XML.
 [Image checks](../tools/check_images.py) and packaging read the version from the
 header in the build source. Use a decimal integer from 1 to 255.
 
@@ -118,14 +130,17 @@ the compiled identities and model files.
 Run `python3 tools/check_changelog.py` to check local edits without building
 firmware or contacting GitHub. It rejects missing descriptions, unknown
 or duplicate products, FW decreases and mismatches with product headers.
-An unchanged product can be omitted. A description of a new change needs
-a higher FW number.
+Each release needs a description under `General` or a product heading.
+An empty, duplicate or versioned `General` section fails validation, as
+does a `General` section containing only `No changes.`. Every new product or
+FW increase still needs its own product entry.
 
 On pushes, pull requests and manual releases, the build action also reads
 `manifest.json` from the latest published, non-prerelease GitHub release.
 It checks the historical FW numbers at that tag and requires the newest
-section to cover changes since publication. A candidate can rebuild the
-current release. A new release must use a new tag. A repository with no
+section to list every product with a new or increased FW since publication.
+A candidate can rebuild the current release. Every new release needs a
+new tag, including a General-only release. A repository with no
 published release uses the local check. A failed lookup or an invalid or
 missing published manifest stops the build.
 
@@ -162,9 +177,9 @@ report stays outside the firmware ZIP.
 
 Run `make release` from a clean checkout to build
 `out/cyclo-firmware-release-<commit>.zip` for all five board configurations.
-The ZIP includes the release tag in the manifest and the download table and
-product changes in `RELEASE_NOTES.md`. Local packaging does not create a tag
-or publish a release.
+The ZIP includes the release tag in the manifest and the download table,
+general notes and product changes in `RELEASE_NOTES.md`. Local packaging
+does not create a tag or publish a release.
 
 ## Draft a GitHub release
 

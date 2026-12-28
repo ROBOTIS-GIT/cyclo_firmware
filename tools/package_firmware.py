@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
-from check_changelog import PRODUCT_NAMES, check_changelog
+from check_changelog import GENERAL, PRODUCT_NAMES, check_changelog
 from check_images import (
     APPLICATIONS, LOADER_IDS, ROOT, check_matrix, firmware_version, image_path, imu_manifest, require,
 )
@@ -26,13 +26,15 @@ IMU_DEPLOYABLE_CHARACTERIZATION = 1 << 6
 
 
 def release_notes(changelog, boards, tag=None, *, root=ROOT):
-    """List every packaged board, but describe only the products that changed."""
+    """List every packaged board and put general notes before any product changes."""
     version, entries = check_changelog(changelog, tag, root=root)
     repo = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "ROBOTIS-GIT/cyclo_firmware")
     docs = f"{repo}/blob/{version}/docs"
     assets = f"{repo}/releases/download/{version}"
     rows = ["| Product | Model | PCB | FW | Download |", "| --- | ---: | --- | ---: | --- |"]
     changes = []
+    if GENERAL in entries:
+        changes.append(f"### {GENERAL}\n\n{entries[GENERAL]}")
     for product, name in PRODUCT_NAMES.items():
         targets = sorted(b for b in boards if b.split("-")[0] == product)
         if targets and product in entries:

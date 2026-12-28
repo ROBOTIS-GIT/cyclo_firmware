@@ -15,9 +15,10 @@ security issues.
 
 ## Verify a change
 
-For firmware updates, follow the [product versioning rules](docs/releases.md#versioning).
-List each new or updated product once in the newest changelog section and
-run `python3 tools/check_changelog.py`. Unchanged products can be omitted.
+Follow the [release rules](docs/releases.md#versioning) and run
+`python3 tools/check_changelog.py`. Use `### General` for release-wide
+changes. It can stand alone when no product FW changes. List each new
+product or FW increase under its own product heading.
 For library edits, review the [affected apps and bootloaders](docs/releases.md#shared-library-impact)
 in the CI summary before deciding which product versions to increment.
 

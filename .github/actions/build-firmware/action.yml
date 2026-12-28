@@ -26,7 +26,7 @@ runs:
           jq -e --arg tag "$previous" '.tag == $tag' "$manifest" >/dev/null
           echo "manifest=$manifest" >> "$GITHUB_OUTPUT"
         fi
-    - name: Check product firmware changes
+    - name: Validate General notes and product firmware versions
       shell: bash
       env:
         PUBLISHED: ${{ steps.baseline.outputs.manifest }}

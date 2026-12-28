@@ -31,6 +31,11 @@ POWER_CHANGE = """## v1.0.1
 ### K1 HAT C5 (FW2)
 - Improve battery reporting.
 """
+GENERAL = """### General
+
+- Update the installation guide.
+"""
+GENERAL_RELEASE = "## v1.0.1\n" + GENERAL
 
 
 def write_versions(root, **versions):
@@ -57,8 +62,8 @@ class ChangelogTest(unittest.TestCase):
     def check(self, text, **options):
         return package.check_changelog(text, root=self.root, **options)
 
-    def test_one_change_still_packages_every_board(self):
-        (self.root / "CHANGELOG.md").write_text(self.changelog)
+    def packaged_changes(self, changelog, c5_fw):
+        (self.root / "CHANGELOG.md").write_text(changelog)
         apps = {board: board.encode() for board in self.published["boards"]}
         meta = {"git_revision": COMMIT[:12], "flags": 0,
                 "sensor_to_body_qualification": "PRODUCTION", "qualification_marking": "PRODUCTION"}
@@ -69,13 +74,50 @@ class ChangelogTest(unittest.TestCase):
                 self.assertEqual(set(manifest["boards"]), set(apps))
                 for board, image in apps.items():
                     info = verify(manifest, board, image, require_release=release)
-                    self.assertEqual(info["fw"], 2 if board.startswith("k1_hat_c5-") else 1)
+                    self.assertEqual(info["fw"], c5_fw if board.startswith("k1_hat_c5-") else 1)
                     self.assertEqual(files[info["file"]], image)
         notes = files["RELEASE_NOTES.md"].decode()
         for info in manifest["boards"].values():
             self.assertIn(f"/releases/download/v1.0.1/{info['file']})", notes)
-        self.assertEqual(notes.split("## Changes\n\n")[1].strip(),
+        return notes.split("## Changes\n\n")[1].strip()
+
+    def test_one_change_still_packages_every_board(self):
+        self.assertEqual(self.packaged_changes(self.changelog, 2),
                          "### K1 HAT C5\n\n- Improve battery reporting.")
+
+    def test_general_only_keeps_all_firmware_versions(self):
+        write_versions(self.root, k1_hat_c5=1)
+        text = GENERAL_RELEASE + BASE
+        self.check(text, tag="v1.0.1", published=self.published)
+        self.assertEqual(self.packaged_changes(text, 1), GENERAL.strip())
+        # The next product release can use a General-only release as its baseline.
+        write_versions(self.root, k1_hat_c5=2)
+        next_release = POWER_CHANGE.replace("v1.0.1", "v1.0.2") + text
+        published = {**self.published, "tag": "v1.0.1"}
+        self.assertEqual(set(self.check(next_release, published=published)[1]), {"k1_hat_c5"})
+
+    def test_general_and_product_notes_appear_once_in_release_order(self):
+        text = POWER_CHANGE + GENERAL + "### K1 HAT H5 (FW1)\nNo changes.\n" + BASE
+        self.check(text, published=self.published)
+        self.assertEqual(self.packaged_changes(text, 2),
+                         GENERAL + "\n### K1 HAT C5\n\n- Improve battery reporting.")
+
+    def test_general_cannot_replace_a_product_change(self):
+        with self.assertRaisesRegex(SystemExit, "K1 HAT C5"):
+            self.check(GENERAL_RELEASE + BASE)
+        latest = GENERAL_RELEASE.replace("v1.0.1", "v1.0.2")
+        with self.assertRaisesRegex(SystemExit, "missing changes for K1 HAT C5"):
+            self.check(latest + self.changelog, published=self.published)
+        with self.assertRaisesRegex(SystemExit, "CYCLO IMU H5"):
+            self.check(POWER_CHANGE + GENERAL + BASE.split("### CYCLO")[0])
+
+    def test_general_requires_one_nonempty_unversioned_section(self):
+        write_versions(self.root, k1_hat_c5=1)
+        for bad in ("### General\n", "### General\n- No changes.\n", GENERAL + GENERAL,
+                    "### General (FW1)\n- Build changes.\n", "### General\n   \n",
+                    "### K1 HAT C5 (FW1)\nNo changes.\n"):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                self.check("## v1.0.1\n" + bad + BASE)
 
     def test_skipped_products_inherit_their_own_last_version(self):
         write_versions(self.root, k1_hat_h5=2, k1_hat_c5=3)
